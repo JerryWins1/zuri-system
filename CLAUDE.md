@@ -25,6 +25,16 @@ Check the reply against them before sending it.
 3. **Every question gets tappable options.** Use AskUserQuestion with the real
    choices and a recommendation, one question at a time. Never ask an open question
    in message text and never stack two questions in one reply.
+   **Never write "reply done", "tell me when it is done" or "then reply done".** There are only
+   two ways to end a step. If the step produces something Claude can read, it ends "send me a
+   screenshot" (no box, and a link or an arrow goes in the message). If it produces nothing to
+   read, it ends in a tappable box: one short question, options "Done" and "Something looks
+   different". Typed confirmation is never an option. Jerry, 29 November, after being told
+   "reply done" about eight times in one afternoon: *"You're supposed to either fill in the text
+   box with the answer, or give me the option to click done. That's standard operating
+   procedure."* A step that ends in typed instructions has broken this rule, even when the step
+   itself was perfect. Before sending a step, read its last line.
+
 4. **Say what was done, not how it was done.** The reasoning belongs in the commit
    message and the pull request, where he can go and read it if he wants it. A reply
    is for what changed and what he has to decide.
