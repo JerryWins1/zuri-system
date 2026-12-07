@@ -61,7 +61,14 @@
   // capture phase: also sees a <script> or stylesheet that failed to arrive (those don't bubble)
   addEventListener('error', (e) => {
     const t = e.target;
-    if (t && t !== window && (t.src || t.href)) { report('load', 'A file did not arrive: ' + String(t.src || t.href).split('?')[0].replace(/.*\//, '')); return; } 
+    if (t && t !== window && (t.src || t.href)) {
+      /* 7 Dec: fifteen 'A file did not arrive' rows in one night, all from one desktop browser in practice mode, for the five newest files at once, while every one of them is deployed and a fresh load is clean. A file that fails ONCE (a bad moment on the network, a deploy still landing, a stale cache) is not a fault in Zuri. So: reload the page once, quietly; only if the file fails again after that is it reported. The guard is per tab and expires after five minutes, so it can never loop. */
+      let again = false;
+      if (t.tagName === 'SCRIPT') { try { const last = +sessionStorage.getItem('zsc_rl') || 0; if (Date.now() - last > 300000) { sessionStorage.setItem('zsc_rl', String(Date.now())); again = true; } } catch (x) {} }
+      if (again) { setTimeout(() => location.reload(), 300); return; }
+      report('load', 'A file did not arrive: ' + String(t.src || t.href).split('?')[0].replace(/.*\//, '')); return;
+    }
+
     const m = e.message || 'error';
     // v1.2 (4 Nov): Veronicah saw "Something went wrong: Script error." on the field script and NOTHING reached the
     // board, because this used to be thrown away as one of Veronica's Firefox add-on crashes. A file served from the
