@@ -52,7 +52,7 @@
     //        only the body below is repainted.
     el.innerHTML = `
       <div class="row" style="justify-content:space-between"><h2>Customers${Z.area ? ' · ' + Z.esc(Z.areaName(Z.area)) : ''} <span class="muted" id="c-count" style="font-size:15px"></span></h2>
-        <div class="row"><a class="btn sec" href="#customers/map">🗺️ Map</a><a class="btn sec" href="#alerts">📣 Alerts</a><a class="btn" href="#customers/new">＋ New customer</a></div></div>
+        <div class="row"><a class="btn sec" href="#customers/map">🗺️ Map</a><a class="btn sec" href="#sales" id="cs-sales">💼 Sales</a><a class="btn sec" href="#alerts">📣 Alerts</a><a class="btn" href="#customers/new">＋ New customer</a></div></div>
       <div class="row" style="margin-bottom:10px">
         <input id="c-q" placeholder="Search name, phone, account" value="${Z.esc(f.q)}" style="flex:1">
         <select id="c-st" aria-label="Show customers with this status" style="width:auto"><option value="">Any status</option>${Z.opts(STATUSES.map(([k, t]) => [k, t.split(' (')[0]]), f.status)}</select>
