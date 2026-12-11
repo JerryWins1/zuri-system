@@ -258,6 +258,11 @@
      Clips come through fetch(), so the offline shell keeps every clip once watched. A line changed since the recording
      has no clip and uses the phone's voice, as before. */
   let CLIPS = null;
+  // v2.80 (11 Dec): has this page been tapped? iPhones without navigator.userActivation never showed "Tap to start",
+  // so a video opened from a link (or after switching person, which reloads) played the recorded voice unlocked,
+  // the phone refused it, and Zuri fell back to the phone's own voice: choppy, with the screen waiting for it.
+  let tapped = false;
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => addEventListener(ev, () => { tapped = true; }, { capture: true, passive: true }));
   fetch('voice/index.json?v=5').then((r) => (r.ok ? r.json() : null)).then((j) => { CLIPS = j; }).catch(() => {});
   const audio = typeof Audio === 'function' ? new Audio() : null;
   const SILENT = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
@@ -292,7 +297,7 @@
       audio.onended = () => fin(true);
       audio.onerror = () => fin(false);
       audio.src = url;
-      try { const p = audio.play(); if (p && p.catch) p.catch(() => fin(false)); } catch (e) { fin(false); }
+      try { const p = audio.play(); if (p && p.catch) p.catch((er) => fin(er && er.name === 'NotAllowedError' ? 'blocked' : false)); } catch (e) { fin(false); }
     }));
   }
   function speak(text) {
@@ -300,7 +305,8 @@
     if (window.ZURI_LEARN_FAST) return sleep(60); // checking every video quickly
     if (muted()) return sleep(min);
     const clip = audio && clipFor(text);
-    if (clip) return playClip(clip).then((ok) => (ok || !P || P.paused ? null : sayAloud(text, min)));
+    if (clip) return playClip(clip).then((ok) => (ok === 'blocked' ? needTap().then(() => playClip(clip)).then((r) => (r === true || !P ? null : sayAloud(text, min)))
+      : ok || !P || P.paused ? null : sayAloud(text, min)));
     return sayAloud(text, min);
   }
   function sayAloud(text, min) {
@@ -318,6 +324,16 @@
   }
 
   let P = null; // the playing lesson
+  // The phone refused the voice (not tapped yet): one green button, then the same line again with the recorded voice.
+  function needTap() {
+    return new Promise((res) => {
+      if (!P || !P.bar) return res();
+      const go = Object.assign(document.createElement('button'), { className: 'btn block', textContent: '▶ Tap to hear the voice' });
+      go.style.cssText = 'margin:8px 0 2px;font-size:18px;min-height:52px';
+      P.bar.querySelector('.ctl').before(go);
+      go.onclick = () => { go.remove(); delete audio.dataset.ok; unlockAudio(); res(); };
+    });
+  }
   async function play(lesson, from = 0) {
     unlockAudio(); // still inside the tap on the video
     // v2.37: the coach video needs the coach on (?coach) and a Business Week day to show (?today=1 before the week starts).
@@ -356,7 +372,7 @@
     // Opened from a link (a new tab), the phone hasn't been tapped yet, and phones refuse to speak until it has.
     // So wait for one tap; otherwise the video races by in silence and looks like it "doesn't play" (v3, 5 Oct).
     const ua = navigator.userActivation;
-    if (ua && !ua.hasBeenActive && !muted() && (audio || window.speechSynthesis) && !window.ZURI_LEARN_FAST) {
+    if ((!tapped || (ua && !ua.hasBeenActive)) && !muted() && (audio || window.speechSynthesis) && !window.ZURI_LEARN_FAST) {
       const go = Object.assign(document.createElement('button'), { className: 'btn block', textContent: '▶ Tap to start (sound on)' });
       go.style.cssText = 'margin:8px 0 2px;font-size:18px;min-height:52px';
       bar.querySelector('.cap').textContent = 'Turn your sound up, then tap the green button.';
