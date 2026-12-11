@@ -101,3 +101,21 @@ holds no secrets.
 - **Before real customers:** a Swahili speaker reads every Kiswahili message, and a
   Kenyan lawyer checks the consent wording and the 7am–7pm rule (Data Protection Act
   2019).
+
+## Added 10–11 December
+
+### 💼 Sales: zuri-system #67, v2.79
+- First contact → site visit → price → installer booked → installed → switched on as a customer.
+- No new database file:
+  - a contact is a customer with status `lead`, with the sales details in `custom.sales`
+  - the site visit is a `survey` job, and the visit form is saved as a job note
+  - the installation is an `install` job
+- Each hand-over makes a task for the next person and offers a message for the team group.
+- Files: `js/sales.js`, `js/lessons_sales.js`, and five videos under Learn → 💼 Sales.
+- Tested in Practice only.
+
+### 🔊 Video sound on iPhones: v2.80 and v2.81
+- **v2.80:** the sound button is kept in memory, so it can be switched back on when the phone can't save.
+- **v2.81:** "Tap to start" now appears whenever the page hasn't been tapped, and a refused clip asks for one tap
+  ("Tap to hear the voice") instead of falling back to the phone's choppy voice.
+- Not tested on an iPhone.
