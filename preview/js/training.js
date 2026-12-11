@@ -248,7 +248,11 @@
     voice = vs.find((v) => v.name === Z.get('learn_voice', '')) || vs[0] || null;
   } catch (e) { voice = null; } };
   try { if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } } catch (e) {}
-  const muted = () => Z.get('learn_mute', false);
+  // v2.80 (11 Dec): the choice is kept in memory too. On an iPhone whose storage for Zuri is full, saving it failed, so
+  // the 🔇 never turned back to 🔊 and the videos stayed silent whatever Jerry tapped.
+  let MUTED = null;
+  const muted = () => (MUTED != null ? MUTED : Z.get('learn_mute', false));
+  const setMuted = (v) => { MUTED = !!v; try { ['zuri_practice_', 'zuri_training_', 'zuri_'].forEach((p) => localStorage.removeItem(p + 'learn_mute')); } catch (e) {} Z.set('learn_mute', MUTED); };
   /* v2.54 (25 Oct): the recorded voice. iPhones stop the phone's own voice after a few words, so every line is recorded
      (voice/index.json: {line: [file, seconds]}) and played through ONE audio player, unlocked by the first tap.
      Clips come through fetch(), so the offline shell keeps every clip once watched. A line changed since the recording
@@ -342,7 +346,8 @@
     bar.querySelector('[data-a=back]').onclick = () => jump(Math.max(0, P.i - 1));
     bar.querySelector('[data-a=next]').onclick = () => jump(P.i + 1);
     bar.querySelector('[data-a=stop]').onclick = () => stop();
-    bar.querySelector('[data-a=mute]').onclick = (e) => { unlockAudio(); Z.set('learn_mute', !muted()); e.target.textContent = muted() ? '🔇' : '🔊'; if (muted()) hush(); };
+    const mb = bar.querySelector('[data-a=mute]');
+    mb.onclick = () => { unlockAudio(); setMuted(!muted()); mb.textContent = muted() ? '🔇' : '🔊'; if (muted()) hush(); };
     bar.querySelector('[data-a=pause]').onclick = (e) => {
       P.paused = !P.paused; e.target.textContent = P.paused ? '▶' : '⏸';
       if (endClip) try { P.paused ? audio.pause() : audio.play().catch(() => endClip && endClip(true)); } catch (err) {}
