@@ -427,6 +427,7 @@
           <div class="row"><div class="grow"><label>Qty</label><input name="qty" inputmode="decimal" value="1"></div><button class="btn sec" type="submit">Add</button></div>
         </form>
       </div>` : ''}
+      <div id="jd-sale"></div>
       <div id="jd-cab"></div>
 
       <h3>Photos</h3>
@@ -609,6 +610,7 @@
       } catch (e) { Z.toast('This phone couldn\'t keep the photo (storage may be full).'); console.error(e); }
     };
     [Z.$('#jd-photo', el), Z.$('#jd-photo-lib', el)].forEach((inp) => { if (inp) inp.onchange = () => addPhoto(inp); });
+    if (Z.salesVisitBox && c && c.id) Z.salesVisitBox(Z.$('#jd-sale', el), t, c); // 💼 v2.79: the salesperson's site-visit form
     if (Z.alertCabinetBox && c && c.id) Z.alertCabinetBox(Z.$('#jd-cab', el), c); // 📣 v2.39: which cabinet this home is wired to
     if (localPhotos.length) {
       const box = Z.$('#jd-lphotos', el);

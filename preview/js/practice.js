@@ -26,6 +26,7 @@
     { id: 'p-faith', full_name: 'Faith Achieng', role: 'field', dept: null, area: 'B', phone: '0744700700' },
     { id: 'p-anne', full_name: 'Anne Wairimu (Zuri A office)', role: 'internal', dept: 'finance', area: 'A', phone: '0755800800' },
     { id: 'p-baraka', full_name: 'Baraka Mutua (Zuri B office)', role: 'internal', dept: 'finance', area: 'B', phone: '0766900900' },
+    { id: 'p-mercy', full_name: 'Mercy Njoki (sales)', role: 'callcenter', dept: 'sales', area: null, phone: '0777100100' }, // 💼 v2.79
   ];
   const ROLES = {
     admin: { id: 'p-jerry', label: '⭐ Partner / admin', who: 'Jerry', does: 'Set up staff and areas · sees everything' },
@@ -34,6 +35,7 @@
     callcenter: { id: 'p-mary', label: '📞 Call center', who: 'Mary', does: 'Customer calls, new jobs, payment calls' },
     field: { id: 'p-peter', label: '🛠️ Field tech', who: 'Peter', does: 'Jobs at customers\' houses' },
     officeA: { id: 'p-anne', label: '🅰️ Zuri A office', who: 'Anne', does: 'Runs the money for Zuri A only · cannot see Zuri B' },
+    sales: { id: 'p-mercy', label: '💼 Sales', who: 'Mercy', does: 'New contacts, site visits, sales' },
     officeB: { id: 'p-baraka', label: '🅱️ Zuri B office', who: 'Baraka', does: 'Runs the money for Zuri B only · cannot see Zuri A' },
   };
   // Every fresh open starts at "who are you today?" — practice is for trying different jobs.
@@ -44,7 +46,7 @@
     if (qp.get('role') && ROLES[qp.get('role')]) { localStorage.setItem(ROLE_KEY, qp.get('role')); sessionStorage.setItem('zp_open', '1'); }
     if (qp.get('play')) localStorage.setItem('zuri_learn_autoplay', qp.get('play').replace(/[^a-z0-9-]/gi, ''));
     // v2.34: &chain=projects plays the whole group from that video on (the Testers' List Projects script uses it); ✕ stops
-    const CHAINS = { projects: '📈 Projects', receipts: '🧾 Receipts', timesavers: '⏱ Time savers', golive: '🚀 Getting ready', alerts: '📣 Alerts', areas: '🅰️🅱️ Three areas' };
+    const CHAINS = { projects: '📈 Projects', receipts: '🧾 Receipts', timesavers: '⏱ Time savers', golive: '🚀 Getting ready', alerts: '📣 Alerts', areas: '🅰️🅱️ Three areas', sales: '💼 Sales' };
     if (qp.get('play') && CHAINS[qp.get('chain')]) sessionStorage.setItem('zuri_learn_chain', CHAINS[qp.get('chain')]);
     if (!sessionStorage.getItem('zp_open') && !localStorage.getItem('zuri_learn_autoplay')) {
       const last = localStorage.getItem(ROLE_KEY); if (last) localStorage.setItem('zuri_practice_last', last);
@@ -69,6 +71,23 @@
       if (!c.email) c.email = String(c.full_name).toLowerCase().replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '.') + '@example.com';
       if (i % 2 === 0 && i > 1) { const p = D.customer_alert_prefs.find((x) => String(x.customer_id) === String(c.id));
         if (p) { if (p.ok_email == null) p.ok_email = true; } else D.customer_alert_prefs.push({ customer_id: c.id, lang: i % 5 === 0 ? 'en' : 'sw', ok_service: true, ok_reminders: true, ok_offers: false, ok_email: true, consent_note: 'Said yes to emails at the install' }); } });
+  }
+  // 💼 v2.79: four pretend sales contacts, one at each early step (all names made up)
+  function slSeed(D) {
+    D._sl = 1; if (D._mode === 'empty') return;
+    if (!D.profiles.some((p) => p.id === 'p-mercy')) { const m = PEOPLE.find((p) => p.id === 'p-mercy'); D.profiles.push({ ...m, active: true, created_at: tsOff(-30) }); if (D.v_people) D.v_people.push({ id: m.id, full_name: m.full_name, role: m.role, dept: m.dept, area: m.area, active: true, phone: m.phone }); }
+    if (D.v_customers.some((c) => c.id === 'sl-1')) return;
+    let no = Math.max(0, ...D.tickets.map((t) => Number(t.ticket_no) || 0));
+    const L = (id, full_name, phone, landmark, sales) => { D.v_customers.push({ id, full_name, phone, phone2: null, email: null, national_id: null, area: 'A', landmark, lat: null, lng: null, status: 'lead', account_no: null, plan: null, monthly_rate: null, billnasi_id: null, install_date: null, paid_until: null, billing_status: null, notes: null, custom: { sales }, created_at: sales.at, updated_at: sales.at }); };
+    const J = (o) => { const t = { id: uuid(), ticket_no: ++no, priority: 'normal', findings: null, work_done: null, amount_collected: null, area: 'A', opened_by: 'p-mary', ...o }; D.tickets.push(t); return t; };
+    L('sl-1', 'Grace Wanjiku (Grace Salon)', '0711222333', 'Next to the Total petrol station', { source: 'call', want: '10 Mbps', notes: 'Salon with 3 phones and a TV. Wants it before Christmas.', by: 'p-mary', at: tsOff(0, 9) });
+    L('sl-2', 'Samuel Kariuki', '0722333444', 'Green gate behind the market', { source: 'walkin', want: '20 Mbps', notes: 'Works from home, needs it fast.', by: 'p-mary', at: tsOff(-2, 10) });
+    J({ customer_id: 'sl-2', kind: 'survey', status: 'assigned', assigned_to: 'p-mercy', scheduled_for: today(), opened_at: tsOff(-2, 10), summary: '💼 Sales visit · wants 20 Mbps · Green gate behind the market', caller: 'Samuel Kariuki 0722333444' });
+    L('sl-3', 'Hope Academy', '0733444555', 'On the Naivasha road, after the bridge', { source: 'referral', want: '30 Mbps Business', notes: 'School office and staff room. The head teacher decides.', by: 'p-mary', at: tsOff(-4, 11) });
+    const v = J({ customer_id: 'sl-3', kind: 'survey', status: 'done', assigned_to: 'p-mercy', scheduled_for: dayOff(-2), opened_at: tsOff(-4, 11), closed_at: tsOff(-1, 15), work_done: 'Site visit done — sent to the sales manager', summary: '💼 Sales visit · wants 30 Mbps Business', caller: 'Hope Academy 0733444555' });
+    D.ticket_events.push({ id: uuid(), ticket_id: v.id, by: 'p-mercy', kind: 'note', at: tsOff(-1, 15), body: '📋 Site visit · Mercy Njoki (sales)\nBuilding: School / church / office\nWants: 30 Mbps Business\nMet: Mr Otieno, the head teacher\nCable: about 150 m\nNearest cabinet/pole: Cabinet K3 by the market\nReady to pay: In a few days\nNotes: Needs a pole at the school gate.' });
+    L('sl-4', 'Joseph Mutua', '0744555666', 'Blue flats, house 4', { source: 'whatsapp', want: '10 Mbps', notes: '', by: 'p-mary', at: tsOff(-6, 9), quote: { plan: '10 Mbps', monthly: 2000, fee: 2500, extra: 0, upfront: 2500, notes: 'Flats: run the cable up the stairwell.', by: 'p-jerry', at: tsOff(-1, 12) } });
+    J({ customer_id: 'sl-4', kind: 'survey', status: 'done', assigned_to: 'p-mercy', scheduled_for: dayOff(-4), opened_at: tsOff(-6, 9), closed_at: tsOff(-3, 14), work_done: 'Site visit done — sent to the sales manager', summary: '💼 Sales visit · wants 10 Mbps', caller: 'Joseph Mutua 0744555666' });
   }
   function build(mode) {
     seed = 7;
@@ -249,7 +268,7 @@
     D.packages = mode === 'empty' ? [] : PKGS(); // 💲 v2.35: the price list (Admin → Price list)
     projSeed(D, mode === 'empty');
     if (mode !== 'empty') { receiptRules(D); tsRules(D); D.nudges.forEach((n) => { const t = D.tasks.find((x) => x.assigned_to === n.profile_id && String(x.ref_key || '').startsWith('rcpt-')); if (t) n.message = n.message.replace('\nOpen Zuri', '\n• ' + t.title + '\nOpen Zuri'); }); }
-    emSeed(D);
+    emSeed(D); slSeed(D);
     return D;
   }
 
@@ -507,6 +526,7 @@
   if (!D.hubs) { const f = build(D._mode); D.hubs = f.hubs; D.settings = f.settings; } // phones that started practice before hubs existed
   if (!D._ts) { tsSeed(D, D._mode === 'empty'); }
   if (!D.packages) D.packages = D._mode === 'empty' ? [] : PKGS(); // 💲 v2.35: phones that started practice before the price list
+  if (!D._sl) slSeed(D); // 💼 v2.79
   if (!D._em) emSeed(D); // ✉️ v2.56: phones that started practice before email
   // 🚀 v2.48: the go-live list (golive.js) — the pretend partners have done Part 1 and started Part 2; Dickson is stuck on 3.1.
   if (!D._gl) { D._gl = 1; if (D._mode !== 'empty' && !D.settings.some((x) => x.key === 'golive')) { const at = (d) => new Date(Date.now() + d * 864e5).toISOString();
