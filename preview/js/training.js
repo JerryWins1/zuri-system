@@ -305,7 +305,10 @@
     if (window.ZURI_LEARN_FAST) return sleep(60); // checking every video quickly
     // Recording a shareable video with the voice: note when each line starts and wait the clip's own length, so the
     // recorded voice can be laid over the picture afterwards (used only by the recorder; nobody else sets it).
-    if (window.ZURI_REC_VOICE) { const c = clipFor(text); window.ZURI_REC_VOICE.push({ text, at: performance.now(), clip: c && c[0] }); return sleep(c ? c[1] * 1000 + 450 : min); }
+    let rec = null; try { rec = sessionStorage.getItem('zuri_rec_voice'); } catch (e) {} // kept in sessionStorage: some videos reload when they switch person
+    if (rec) return (async () => { for (let i = 0; i < 40 && !CLIPS; i++) await sleep(100); const c = clipFor(text);
+      try { const a = JSON.parse(sessionStorage.getItem('zuri_rec_voice') || '[]'); a.push({ text, at: Date.now(), clip: c && c[0] }); sessionStorage.setItem('zuri_rec_voice', JSON.stringify(a)); } catch (e) {}
+      await sleep(c ? c[1] * 1000 + 450 : min); })();
     if (muted()) return sleep(min);
     const clip = audio && clipFor(text);
     if (clip) return playClip(clip).then((ok) => (ok === 'blocked' ? needTap().then(() => playClip(clip)).then((r) => (r === true || !P ? null : sayAloud(text, min)))
