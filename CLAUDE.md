@@ -57,6 +57,14 @@ Check the reply against them before sending it.
    this as standard procedure on 6 November, after a deploy was handed to him three
    actions at a time.
 
+   **Anything he is to copy and send goes in its own copy box.** A WhatsApp message, an
+   email, a text for a tester: put it in a fenced code block (```text … ```), and nothing
+   else in that block, so the chat shows a Copy button and one tap takes the whole message.
+   Inside the box, write it the way WhatsApp shows it (*bold*, not **bold**), with the
+   link written out in full. Never leave it as a quote or as ordinary text he has to
+   select by hand on a phone. He asked for this on 15 December and called it standard
+   operating procedure.
+
 7. **End every reply with his next step, or say there is none.** The last line is
    either "**Your next step:** <the one thing>" or "**Nothing on you.**" Never leave him
    working out whether a reply was a handover or just information — if a reply ends
