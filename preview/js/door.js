@@ -82,7 +82,7 @@
   const idOf = (path) => 'dr-' + path.replace(/[^a-z0-9]+/gi, '-');
   const field = (k, label, attrs = '') => `<label for="${idOf(k)}">${label}</label><input id="${idOf(k)}" data-k="${Z.esc(k)}" value="${Z.esc(read(k) ?? '')}" ${attrs}>`;
   const chips = (k, label, list) => `<p style="font-weight:700;margin:10px 0 4px">${label}</p><div style="display:flex;gap:5px;flex-wrap:wrap">${list.map((v) => `<button type="button" data-pick="${Z.esc(k)}" data-v="${Z.esc(v)}" aria-pressed="${read(k) === v}" style="flex:1;min-height:44px;font:inherit;font-weight:600;color:inherit;border-radius:10px;border:2px solid ${read(k) === v ? 'var(--brand)' : 'var(--surface-2)'};background:${read(k) === v ? 'var(--brand-soft)' : 'var(--surface)'}">${Z.esc(v)}</button>`).join('')}</div>`;
-  const photo = (k, label) => `<label class="btn sec block" style="margin-top:8px;min-height:56px">📷 ${read(k) ? 'Picture saved · take it again' : label}<input type="file" accept="image/*" capture="environment" data-photo="${Z.esc(k)}" hidden></label><img data-thumb="${Z.esc(read(k) || '')}" alt="${Z.esc(label)}" style="max-width:100%;max-height:120px;border-radius:8px;margin-top:4px" hidden>`;
+  const photo = (k, label) => `<button type="button" class="btn sec block" data-photo="${Z.esc(k)}" data-title="${Z.esc(label)}" style="margin-top:8px;min-height:56px">📷 ${read(k) ? 'Picture saved · take it again' : label}</button><button type="button" data-photo="${Z.esc(k)}" data-title="${Z.esc(label)}" data-lib="1" style="display:block;width:100%;min-height:40px;background:none;border:0;color:var(--brand);text-decoration:underline;font:inherit">🖼️ From my photos</button><img data-thumb="${Z.esc(read(k) || '')}" alt="${Z.esc(label)}" style="max-width:100%;max-height:120px;border-radius:8px;margin-top:4px" hidden>`;
   const select = (k, label, list) => `<label for="dr-${k}">${label}</label><select id="dr-${k}" data-k="${k}">${Z.opts(list, D[k])}</select>`;
   const pick = (k, v, title, sub = '') => `<button type="button" class="card" data-pick="${k}" data-v="${Z.esc(v)}" aria-pressed="${D[k] === v}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;margin-bottom:6px;padding:8px 12px;border:2px solid ${D[k] === v ? 'var(--brand)' : 'transparent'};${D[k] === v ? 'background:var(--brand-soft)' : ''}"><b>${Z.esc(title)}</b>${sub ? `<div class="hint" style="margin:0">${Z.esc(sub)}</div>` : ''}</button>`;
   const bar = () => {
@@ -160,8 +160,9 @@
       if (k === 'when' && D.when === 'now' && !D.amount) D.amount = String(money().first);
       redraw(); }; });
     el.querySelectorAll('[data-kit]').forEach((b) => { b.onclick = () => { const k = b.dataset.kit; if (b.dataset.who === 'z') delete D.theirs[k]; else D.theirs[k] = D.theirs[k] || {}; redraw(); }; });
-    el.querySelectorAll('[data-photo]').forEach((inp) => { inp.onchange = async () => { const file = inp.files[0]; if (!file) return;
-      try { const blob = await Z.shrinkReceipt(file, 1600, 0.8), key = 'photo_' + Z.uuid(); await Z.idb.putBlob(key, blob); write(inp.dataset.photo, key); redraw(); }
+    el.querySelectorAll('[data-photo]').forEach((b) => { b.onclick = async () => {
+      const shot = await Z.takePhoto({ title: b.dataset.title, library: !!b.dataset.lib }); if (!shot) return;
+      try { const key = 'photo_' + Z.uuid(); await Z.idb.putBlob(key, shot); write(b.dataset.photo, key); keep(); if (b.isConnected) redraw(); else if (location.hash.startsWith('#door')) draw(); }
       catch (e) { Z.toast("This phone couldn't keep the photo (storage may be full)."); console.error(e); } }; });
     el.querySelectorAll('[data-thumb]').forEach((img) => { if (img.dataset.thumb) Z.idb.getBlob(img.dataset.thumb).then((b) => { if (b) { img.src = URL.createObjectURL(b); img.hidden = false; } }); });
     el.querySelectorAll('[data-fix]').forEach((b) => { b.onclick = () => { D.fix = true; go(b.dataset.fix); }; });

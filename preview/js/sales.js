@@ -220,7 +220,14 @@
       <h3>The story so far</h3><div class="card timeline" id="sl-tl">${tl.map(([i, t, at, by]) => `<div class="ev">${i} ${t}${by && Z.personName(by) ? ' · ' + Z.esc(Z.personName(by)) : ''} <span class="m">${at ? Z.when(at) : ''}</span></div>`).join('')}</div>
       ${!['won', 'lost'].includes(x.st) ? '<button class="btn sec small" id="sl-lost" style="margin-top:8px">✖ They are not going ahead</button>' : ''}`;
     const act = Z.$('#sl-act', el);
-    if (s.photos && s.photos.length) Z.sb.storage.from('ticket-photos').createSignedUrls(s.photos.map((p) => p.path), 3600).then((r) => { const box = Z.$('#sl-pics', el); if (box) box.innerHTML = s.photos.map((p, i) => { const u = r.data && r.data[i] && r.data[i].signedUrl; return `<figure style="margin:0;width:46%">${u ? `<a href="${Z.esc(u)}" target="_blank" rel="noopener"><img src="${Z.esc(u)}" alt="${Z.esc(p.label)}" style="width:100%;border-radius:8px"></a>` : ''}<figcaption class="hint" style="margin:0">${Z.esc(p.label)}${u ? '' : ' · not uploaded yet'}</figcaption></figure>`; }).join(''); }, () => {});
+    if (s.photos && s.photos.length) Z.sb.storage.from('ticket-photos').createSignedUrls(s.photos.map((p) => p.path), 3600).then((r) => { const box = Z.$('#sl-pics', el); if (box) box.innerHTML = s.photos.map((p, i) => { const u = r.data && r.data[i] && r.data[i].signedUrl; return `<figure style="margin:0;width:46%">${u ? `<a href="${Z.esc(u)}" target="_blank" rel="noopener"><img src="${Z.esc(u)}" alt="${Z.esc(p.label)}" style="width:100%;border-radius:8px"></a>` : ''}<figcaption class="hint" style="margin:0">${Z.esc(p.label)}${u ? '' : ' · not uploaded yet'}</figcaption></figure>`; }).join(''); waiting(box); }, () => {});
+    async function waiting(box) {
+      for (let i = 0; i < s.photos.length; i++) {
+        const fig = box.children[i], q = fig && !fig.querySelector('img') && Z.queue.find((it) => it.op === 'photo' && it.data.row.body === s.photos[i].path);
+        const b = q && await Z.idb.getBlob(q.data.key).catch(() => null);
+        if (b) { const img = document.createElement('img'); img.src = URL.createObjectURL(b); img.alt = s.photos[i].label; img.style.cssText = 'width:100%;border-radius:8px'; fig.prepend(img); fig.querySelector('figcaption').textContent = s.photos[i].label + ' · waiting to upload'; }
+      }
+    }
     const save = async (patch, sales) => { const { error } = await Z.sb.rpc('save_customer', { p: { id: c.id, ...patch, custom: { ...(c.custom || {}), sales: { ...s, ...sales } } } }); if (error) { Z.fail(error); return false; } return true; };
     const people = (Z.ref.people || []).filter((p) => p.active !== false);
     if (x.st === 'new') {

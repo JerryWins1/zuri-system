@@ -320,9 +320,9 @@
       <h2 id="rc-head">📸 Add the receipt</h2>
       <div class="card"><div class="t"><b>${Z.esc(r.payee)}</b> · ${Z.esc(Z.kes(r.amount))}</div><div class="hint" style="margin:2px 0 0">${Z.esc(Z.day(r.date))} · ${Z.esc(r.category || '')}${r.ref ? ' · ' + Z.esc(r.ref) : ''} · ${Z.receiptPill(r)}</div></div>
       <div class="card">
-        <label class="btn block" id="rc-cam" style="min-height:56px;font-size:17px">📸 Take a photo of the receipt<input type="file" accept="image/*" capture="environment" id="rc-cam-in" hidden></label>
+        <button type="button" class="btn block" id="rc-cam" style="min-height:56px;font-size:17px">📸 Take a photo of the receipt</button>
         <div style="height:8px"></div>
-        <label class="btn sec block" id="rc-lib">🖼️ Choose from my photos<input type="file" accept="image/*" id="rc-lib-in" hidden></label>
+        <button type="button" class="btn sec block" id="rc-lib">🖼️ Choose from my photos</button>
         <p class="hint">Lay it flat, in good light, the whole receipt in the picture.</p>
       </div>`;
     const go = async (file) => {
@@ -337,8 +337,7 @@
         Z.go('receipt/mine');
       } catch (e) { console.error(e); Z.toast('This phone couldn\'t keep the photo (storage may be full).'); }
     };
-    Z.$('#rc-cam-in', el).onchange = (e) => go(e.target.files[0]);
-    Z.$('#rc-lib-in', el).onchange = (e) => go(e.target.files[0]);
+    ['cam', 'lib'].forEach((k) => { Z.$('#rc-' + k, el).onclick = async () => { const b = await Z.takePhoto({ title: 'Photo of the receipt', library: k === 'lib', max: 1600, quality: 0.8 }); if (b) go(b); }; });
     Z.receipt.usePhoto = go;
   }
 
@@ -368,9 +367,9 @@
       <h2 id="rc-head">🧾 Snap a receipt</h2>
       ${tk ? `<div class="card" id="rc-job" style="border-left:4px solid var(--brand)"><b>For job #${Z.esc(tk.ticket_no ?? '…')}</b>${jobName || tk.caller ? ' · ' + Z.esc(jobName || tk.caller) : ''}<div class="hint" style="margin:2px 0 0">${Z.esc(tk.summary || '')}</div></div>` : ''}
       <div class="card" id="rc-start">
-        <label class="btn block" id="rc-cam" style="min-height:56px;font-size:17px">📸 Take a photo of the receipt<input type="file" accept="image/*" capture="environment" id="rc-cam-in" hidden></label>
+        <button type="button" class="btn block" id="rc-cam" style="min-height:56px;font-size:17px">📸 Take a photo of the receipt</button>
         <div class="row" style="margin-top:8px">
-          <label class="btn sec" id="rc-lib" style="flex:1 1 140px">🖼️ From my photos<input type="file" accept="image/*" id="rc-lib-in" hidden></label>
+          <button type="button" class="btn sec" id="rc-lib" style="flex:1 1 140px">🖼️ From my photos</button>
           <button class="btn sec" type="button" id="rc-paste-b" style="flex:1 1 140px">📩 Paste M-Pesa message</button>
         </div>
         <div id="rc-pastebox" ${paste ? '' : 'hidden'} style="margin-top:10px">
@@ -558,8 +557,7 @@
         say('warn', Z.isNet(e) || /timed out/.test(String(e.message)) ? 'No signal — type it, the photo will upload later.' : 'Could not read this photo — type the details. The photo is kept.');
       } finally { Z.$('#rc-save', el).disabled = S.dup; }
     }
-    Z.$('#rc-cam-in', el).onchange = (e) => usePhoto(e.target.files[0]);
-    Z.$('#rc-lib-in', el).onchange = (e) => usePhoto(e.target.files[0]);
+    ['cam', 'lib'].forEach((k) => { Z.$('#rc-' + k, el).onclick = async () => { const b = await Z.takePhoto({ title: 'Photo of the receipt', library: k === 'lib', max: 1600, quality: 0.8 }); if (b) usePhoto(b); }; });
     Z.receipt.usePhoto = usePhoto; // the training videos hand it a pretend photo
 
     // ---- save ----

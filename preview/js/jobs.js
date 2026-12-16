@@ -435,8 +435,8 @@
         <div class="photos" id="jd-photos">${photos.length ? '<span class="muted">Loading photos…</span>' : localPhotos.length ? '' : '<span class="muted">No photos yet.</span>'}</div>
         <div class="photos" id="jd-lphotos"></div>
         ${canWork ? `<div class="row" style="margin-top:10px;gap:8px">
-          <label class="btn sec" style="flex:1 1 140px">📷 Take a photo<input type="file" accept="image/*" capture="environment" id="jd-photo" hidden></label>
-          <label class="btn sec" style="flex:1 1 140px">🖼️ From my photos<input type="file" accept="image/*" id="jd-photo-lib" hidden></label>
+          <button type="button" class="btn sec" style="flex:1 1 140px" id="jd-photo">📷 Take a photo</button>
+          <button type="button" class="btn sec" style="flex:1 1 140px" id="jd-photo-lib">🖼️ From my photos</button>
         </div>` : ''}
       </div>
       ${canWork ? `<div class="card row" id="jd-receipt-card" style="border-left:4px solid var(--accent)"><span style="font-size:24px">🧾</span><div class="grow"><b>Spent money on this job?</b><div class="hint" style="margin:0">Fuel, cable, connectors… Snap the receipt — it is linked to this job.</div></div><a class="btn small" id="jd-receipt" href="#receipt/job/${Z.esc(t.id)}">📸 Snap the receipt</a></div>` : ''}
@@ -597,10 +597,9 @@
     // inside the broken-job cascade that day. The receipts screen has had two buttons for this very reason since it
     // was built; the job photo never got them. Now it does, and they share one handler.
     // Photos wait on the phone (no signal is fine) and upload with the rest of the queue.
-    const addPhoto = async (ph) => {
-      const file = ph.files[0]; if (!file) return;
+    const addPhoto = async (library) => {
+      const blob = await Z.takePhoto({ title: 'Photo for this job', library }); if (!blob) return;
       try {
-        const blob = await shrink(file);
         const key = 'photo_' + Z.uuid();
         await Z.idb.putBlob(key, blob);
         const row = { id: Z.uuid(), ticket_id: id, by: Z.me.id, kind: 'photo', body: `${id}/${Z.uuid()}.jpg`, at: new Date().toISOString() };
@@ -609,7 +608,7 @@
         Z.route();
       } catch (e) { Z.toast('This phone couldn\'t keep the photo (storage may be full).'); console.error(e); }
     };
-    [Z.$('#jd-photo', el), Z.$('#jd-photo-lib', el)].forEach((inp) => { if (inp) inp.onchange = () => addPhoto(inp); });
+    [['#jd-photo', false], ['#jd-photo-lib', true]].forEach(([sel, lib]) => { const b = Z.$(sel, el); if (b) b.onclick = () => addPhoto(lib); });
     if (Z.salesVisitBox && c && c.id) Z.salesVisitBox(Z.$('#jd-sale', el), t, c); // 💼 v2.79: the salesperson's site-visit form
     if (Z.alertCabinetBox && c && c.id) Z.alertCabinetBox(Z.$('#jd-cab', el), c); // 📣 v2.39: which cabinet this home is wired to
     if (localPhotos.length) {
@@ -624,19 +623,4 @@
     } else if (photos.length) Z.$('#jd-photos', el).innerHTML = '<span class="muted">Photos show when you have signal.</span>';
   }
 
-  // Phone photos are 3–8 MB; 1600 px JPEG is plenty and uploads on weak signal.
-  function shrink(file) {
-    return new Promise((ok, no) => {
-      const img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-        const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        URL.revokeObjectURL(img.src);
-        cv.toBlob((b) => (b ? ok(b) : no(new Error('Could not read the photo'))), 'image/jpeg', 0.8);
-      };
-      img.onerror = () => no(new Error('Could not read the photo'));
-      img.src = URL.createObjectURL(file);
-    });
-  }
 })();
