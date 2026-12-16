@@ -990,7 +990,7 @@
       try { const data = RPC[name] ? RPC[name](args || {}) : null; if (!window.ZP_LESSON && !READ_ONLY.includes(name)) D._dirty = true; save(); res({ data, error: null }); } catch (e) { res({ data: null, error: { message: e.message } }); }
     }, 150)),
     storage: { from: (bucket) => ({
-      upload: async (path, blob) => { blobs.set(path, URL.createObjectURL(blob)); if (bucket === 'receipts') { try { const buf = await blob.arrayBuffer(); await idbDo('readwrite', (st) => st.put({ type: blob.type || 'image/jpeg', buf }, 'rcfile:' + path)); } catch (e) {} } return { error: null }; },
+      upload: async (path, blob) => { blobs.set(path, URL.createObjectURL(blob)); if (bucket === 'receipts' || bucket === 'ticket-photos') { try { const buf = await blob.arrayBuffer(); await idbDo('readwrite', (st) => st.put({ type: blob.type || 'image/jpeg', buf }, 'rcfile:' + path)); } catch (e) {} } return { error: null }; },
       createSignedUrls: async (paths) => ({ data: await Promise.all(paths.map(async (p) => ({ path: p, signedUrl: (await practiceUrl(p)) || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#0F6E5C"/><text x="48" y="54" font-size="12" fill="#fff" text-anchor="middle">practice photo</text></svg>') }))) }),
       createSignedUrl: async (p) => { const u = await practiceUrl(p); return u ? { data: { signedUrl: u }, error: null } : { data: null, error: { message: 'The photo has not uploaded yet.' } }; },
     }) },

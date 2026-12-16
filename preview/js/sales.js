@@ -95,15 +95,17 @@
   // ---------- the board ----------
   async function board(el) {
     el.innerHTML = '<div class="card muted">Loading…</div>';
+    SETUP = null;
     const [rows, st] = await Promise.all([load(), setup()]);
     const showLost = Z.get('sl_lost', false);
     const card = (x) => {
       const s = S(x.c), sv = latest(x.jobs, 'survey'), ins = latest(x.jobs, 'install');
       const who = x.st === 'visiting' && sv ? Z.personName(sv.assigned_to) : x.st === 'installing' && ins ? Z.personName(ins.assigned_to) : '';
-      return `<a class="item" href="#sales/${Z.esc(x.c.id)}" data-lead="${Z.esc(x.c.id)}"><div class="grow"><div class="t">${Z.esc(x.c.full_name)}</div>
-        <div class="m">${Z.esc(Z.areaName(x.c.area) || '')}${x.c.landmark ? ' · ' + Z.esc(x.c.landmark) : ''}${who ? ' · 👤 ' + Z.esc(who) : ''}${s.quote ? ' · ' + Z.esc(s.quote.plan || '') : ''}</div></div><span>›</span></a>`;
+      return `<a class="item" href="#${s.later ? 'door' : 'sales'}/${Z.esc(x.c.id)}" data-lead="${Z.esc(x.c.id)}"><div class="grow"><div class="t">${Z.esc(x.c.full_name)}</div>
+        <div class="m">${Z.esc(Z.areaName(x.c.area) || '')}${x.c.landmark ? ' · ' + Z.esc(x.c.landmark) : ''}${who ? ' · 👤 ' + Z.esc(who) : ''}${s.quote ? ' · ' + Z.esc(s.quote.plan || '') : ''}${s.later ? ' · ⏰ Go back ' + Z.esc(Z.day(s.later.date)) + ' (' + Z.esc(s.later.why || '') + ')' : ''}${s.missing && s.missing.length ? ' · <span style="color:var(--bad);font-weight:700">❗ ' + s.missing.length + ' missing</span>' : ''}</div></div><span>›</span></a>`;
     };
-    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin-bottom:0">💼 Sales</h2><a class="btn" href="#sales/new" id="sl-new">＋ New contact</a></div>
+    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin-bottom:0">💼 Sales</h2><a class="btn sec" href="#sales/new" id="sl-new">＋ New contact</a></div>
+      <a class="btn block" href="#door" id="sl-door" style="min-height:52px;font-size:17px;margin-top:8px">🚪 New door sale →</a>
       <p class="hint" style="margin-top:4px">Every new customer from the first call to switched on. Each step hands over to the next person by itself.</p>
       ${STAGES.map(([k, ic, name, next]) => { const l = rows.filter((x) => x.st === k);
         return `<h3 id="sl-h-${k}">${ic} ${name} <span class="pill ${l.length ? 'brand' : ''}">${l.length}</span> <span class="hint" style="text-transform:none;letter-spacing:0;margin:0">· ${next}</span></h3>
@@ -114,9 +116,35 @@
         <div class="grid2" style="margin-top:6px"><div><label for="sl-mgr">Sales manager (sets the price)</label><select id="sl-mgr"><option value="">Partners (the group)</option>${Z.opts((Z.ref.people || []).filter((p) => p.active !== false && ['admin', 'internal'].includes(p.role)).map((p) => [p.id, p.full_name]), st.manager || '')}</select></div>
         <div><label for="sl-imgr">Installation manager (books the installer)</label><select id="sl-imgr"><option value="">Technical (the group)</option>${Z.opts((Z.ref.people || []).filter((p) => p.active !== false && ['admin', 'internal'].includes(p.role)).map((p) => [p.id, p.full_name]), st.install_manager || '')}</select></div></div>
         <button class="btn sec small" id="sl-who-save" style="margin-top:6px">Save</button></details>` : ''}`;
+    if (Z.isStaff()) {
+      const pk = await Z.sb.from('packages').select('name,monthly_rate').order('monthly_rate').then((r) => r.data || [], () => []);
+      const low = st.low || {}, plans = low.plans || {};
+      el.insertAdjacentHTML('beforeend', `<details class="card" id="sl-low"><summary style="cursor:pointer"><b>Lowest prices</b> <span class="hint">(a salesperson can go down to these; blank means the standard price)</span></summary>
+        <label for="sl-fee">Standard installation (KES)</label><input id="sl-fee" inputmode="numeric" value="${Z.esc(st.fee ?? 2500)}">
+        <label for="sl-low-fee">Lowest installation (KES)</label><input id="sl-low-fee" inputmode="numeric" value="${Z.esc(low.fee ?? '')}">
+        ${pk.map((p, i) => `<label for="sl-low-${i}">Lowest monthly · ${Z.esc(p.name)} (standard ${Z.fmt(p.monthly_rate)})</label><input id="sl-low-${i}" data-plan="${Z.esc(p.name)}" inputmode="numeric" value="${Z.esc(plans[p.name] ?? '')}">`).join('')}
+        <button class="btn sec small" id="sl-low-save" style="margin-top:6px">Save lowest prices</button></details>
+        <details class="card" id="sl-kits"><summary style="cursor:pointer"><b>Equipment kits</b> <span class="hint">(one item per line: name = price)</span></summary>
+        ${[['', 'Every package (unless it has its own)'], ...pk.map((p) => [p.name, p.name + ' only'])].map(([k, t], i) => { const list = (st.kits || {})[k] || (k ? [] : [{ name: 'Router' }, { name: 'Connection cables' }, { name: 'Fiber to the house' }]);
+          return `<label for="sl-kit-${i}">${Z.esc(t)}</label><textarea id="sl-kit-${i}" data-kitfor="${Z.esc(k)}" rows="4">${Z.esc(list.map((x) => x.name + (x.price != null ? ' = ' + x.price : ' = ')).join('\n'))}</textarea>`; }).join('')}
+        <label for="sl-cable">Extra cable: price per metre (KES)</label><input id="sl-cable" inputmode="numeric" value="${Z.esc(st.cablePerM ?? '')}">
+        <button class="btn sec small" id="sl-kit-save" style="margin-top:6px">Save kits</button></details>`);
+      Z.$('#sl-kit-save', el).onclick = async () => {
+        const kits = {};
+        el.querySelectorAll('[data-kitfor]').forEach((t) => { const l = t.value.split('\n').map((x) => { const [name, price] = x.split('='); return { name: (name || '').replace(/\|/g, ' ').trim(), price: Z.num((price || '').trim()) }; }).filter((x) => x.name); if (l.length) kits[t.dataset.kitfor] = l; });
+        const v = { ...st, kits, cablePerM: Z.num(Z.$('#sl-cable', el).value) };
+        const { error } = await Z.sb.from('settings').upsert({ key: 'sales_setup', value: v }, { onConflict: 'key' });
+        if (error) return Z.fail(error); SETUP = v; Object.assign(st, v); Z.toast('Saved.');
+      };
+      Z.$('#sl-low-save', el).onclick = async () => {
+        const v = { ...st, fee: Z.num(Z.$('#sl-fee', el).value) ?? 2500, low: { fee: Z.num(Z.$('#sl-low-fee', el).value), plans: Object.fromEntries([...el.querySelectorAll('[data-plan]')].map((i) => [i.dataset.plan, Z.num(i.value)]).filter((x) => x[1] != null)) } };
+        const { error } = await Z.sb.from('settings').upsert({ key: 'sales_setup', value: v }, { onConflict: 'key' });
+        if (error) return Z.fail(error); SETUP = v; Object.assign(st, v); Z.toast('Saved.');
+      };
+    }
     Z.$('#sl-showlost', el).onchange = (e) => { Z.set('sl_lost', e.target.checked); Z.route(); };
     const ws = Z.$('#sl-who-save', el); if (ws) ws.onclick = async () => {
-      const v = { manager: Z.$('#sl-mgr', el).value || null, install_manager: Z.$('#sl-imgr', el).value || null };
+      const v = { ...st, manager: Z.$('#sl-mgr', el).value || null, install_manager: Z.$('#sl-imgr', el).value || null };
       const { error } = await Z.sb.from('settings').upsert({ key: 'sales_setup', value: v }, { onConflict: 'key' });
       if (error) return Z.fail(error); SETUP = v; Z.toast('Saved.');
     };
@@ -186,10 +214,13 @@
       <p class="hint" style="margin-top:4px">${Z.esc(Z.areaName(c.area) || '')}${c.landmark ? ' · ' + Z.esc(c.landmark) : ''}${c.phone ? ` · <a href="tel:${Z.esc(c.phone)}">${Z.esc(c.phone)}</a>` : ''} · <a href="#customers/${Z.esc(c.id)}">customer page</a></p>
       ${s.notes || s.want ? `<div class="card" id="sl-first"><b>From the first contact</b><p style="margin:4px 0 0">${s.want ? 'Wants <b>' + Z.esc(s.want) + '</b>. ' : ''}${Z.esc(s.notes || '')}</p></div>` : ''}
       ${visit ? `<div class="card" id="sl-visit" style="border-left:4px solid var(--brand)"><b>📋 What the salesperson found</b><div style="white-space:pre-wrap;margin-top:4px">${Z.esc(String(visit.body).replace(/^📋 Site visit[^\n]*\n?/, ''))}</div><a class="hint" href="#jobs/${Z.esc(sv.id)}">Photos, pin and notes on the visit →</a></div>` : ''}
+      ${s.missing && s.missing.length ? `<div class="card" id="sl-missing" style="border:2px solid var(--bad);background:var(--bad-soft)"><b>❗ Missing from the sale</b><ul style="margin:4px 0 0">${s.missing.map((m) => `<li>${Z.esc(m)}</li>`).join('')}</ul></div>` : ''}
+      ${s.kit ? `<div class="card" id="sl-kit"><b>Zuri brings</b><div>${Z.esc(s.kit.zuri.join(', ') || 'Nothing')}</div>${s.kit.theirs.length ? `<b style="display:block;margin-top:6px">Customer provides</b>${s.kit.theirs.map((t) => `<div>${Z.esc([t.name, t.kind, t.why, t.comment].filter(Boolean).join(' · '))}</div>`).join('')}` : ''}<div id="sl-pics" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div></div>` : ''}
       <div id="sl-act"></div>
       <h3>The story so far</h3><div class="card timeline" id="sl-tl">${tl.map(([i, t, at, by]) => `<div class="ev">${i} ${t}${by && Z.personName(by) ? ' · ' + Z.esc(Z.personName(by)) : ''} <span class="m">${at ? Z.when(at) : ''}</span></div>`).join('')}</div>
       ${!['won', 'lost'].includes(x.st) ? '<button class="btn sec small" id="sl-lost" style="margin-top:8px">✖ They are not going ahead</button>' : ''}`;
     const act = Z.$('#sl-act', el);
+    if (s.photos && s.photos.length) Z.sb.storage.from('ticket-photos').createSignedUrls(s.photos.map((p) => p.path), 3600).then((r) => { const box = Z.$('#sl-pics', el); if (box) box.innerHTML = s.photos.map((p, i) => { const u = r.data && r.data[i] && r.data[i].signedUrl; return `<figure style="margin:0;width:46%">${u ? `<a href="${Z.esc(u)}" target="_blank" rel="noopener"><img src="${Z.esc(u)}" alt="${Z.esc(p.label)}" style="width:100%;border-radius:8px"></a>` : ''}<figcaption class="hint" style="margin:0">${Z.esc(p.label)}${u ? '' : ' · not uploaded yet'}</figcaption></figure>`; }).join(''); }, () => {});
     const save = async (patch, sales) => { const { error } = await Z.sb.rpc('save_customer', { p: { id: c.id, ...patch, custom: { ...(c.custom || {}), sales: { ...s, ...sales } } } }); if (error) { Z.fail(error); return false; } return true; };
     const people = (Z.ref.people || []).filter((p) => p.active !== false);
     if (x.st === 'new') {
@@ -203,12 +234,13 @@
       act.innerHTML = `<div class="card" style="border-left:5px solid var(--brand)"><b>Waiting for the site visit</b><p class="hint" style="margin:4px 0">${Z.esc(Z.personName(sv.assigned_to) || 'The salesperson')} has it in Jobs for ${Z.day(sv.scheduled_for)}. On site they fill in <b>💼 Site visit</b> on the job and tap <b>Send to the sales manager</b>.</p><a class="btn sec small" href="#jobs/${Z.esc(sv.id)}">Open the visit</a></div>`;
     } else if (x.st === 'to_price') {
       const want = s.want || (visit && (String(visit.body).match(/Wants: (.+)/) || [])[1]) || '';
-      const p0 = pk.find((p) => p.name === want) || pk[0] || {};
+      const p0 = pk.find((p) => p.name === want) || pk[0] || {}, of = s.offer || {};
       act.innerHTML = manager() ? `<form class="card" id="sl-q" style="border-left:5px solid var(--warn)"><b>Next: the price</b> <span class="hint">(sales manager)</span>
+          ${s.offer ? `<p id="sl-offer" style="margin:6px 0 0">Offered at the door: <b>${Z.kes(of.fee)}</b> to install, <b>${Z.kes(of.monthly)}</b> a month. ${Z.esc(of.why || '')}</p>` : ''}
           <div class="grid2" style="margin-top:6px"><div><label for="sl-q-plan">Package</label><select id="sl-q-plan" name="plan">${Z.opts(pk.map((p) => [p.name, `${p.name} · ${Z.kes(p.monthly_rate)}`]), p0.name)}</select></div>
-          <div><label for="sl-q-month">Monthly (KES)</label><input id="sl-q-month" name="monthly" inputmode="numeric" value="${Z.esc(p0.monthly_rate ?? '')}" required></div>
-          <div><label for="sl-q-fee">Installation fee (KES)</label><input id="sl-q-fee" name="fee" inputmode="numeric" value="2500" required></div>
-          <div><label for="sl-q-extra">Extra cable or materials (KES)</label><input id="sl-q-extra" name="extra" inputmode="numeric" value="0"></div></div>
+          <div><label for="sl-q-month">Monthly (KES)</label><input id="sl-q-month" name="monthly" inputmode="numeric" value="${Z.esc(of.monthly ?? p0.monthly_rate ?? '')}" required></div>
+          <div><label for="sl-q-fee">Installation fee (KES)</label><input id="sl-q-fee" name="fee" inputmode="numeric" value="${Z.esc(of.fee ?? 2500)}" required></div>
+          <div><label for="sl-q-extra">Extra cable or materials (KES)</label><input id="sl-q-extra" name="extra" inputmode="numeric" value="${Z.esc(s.kit_total ?? 0)}"></div></div>
           <label for="sl-q-notes">Notes for the installer</label><input id="sl-q-notes" name="notes" placeholder="e.g. 120 m drop cable, pole needed by the gate">
           <div class="hint" id="sl-q-total" style="margin-top:6px"></div>
           <button class="btn" id="sl-q-go" style="margin-top:8px">✅ Approve the price — send to installation</button></form>`
@@ -230,16 +262,16 @@
       }
     } else if (x.st === 'to_install') {
       const techs = Z.techs ? Z.techs(c.area) : [];
-      act.innerHTML = `${c.phone ? `<div class="card"><b>📲 Send the price to ${Z.esc(first(c.full_name))}</b><p class="hint" style="margin:4px 0">${Z.esc(s.quote.plan)} · ${Z.kes(s.quote.upfront)} to pay before installation, then ${Z.kes(s.quote.monthly)} a month.</p><a class="btn sec small" id="sl-quote-wa" target="_blank" rel="noopener" href="${Z.esc((Z.waHref ? Z.waHref : (p, t) => 'https://wa.me/' + Z.phone254(p) + '?text=' + encodeURIComponent(t))(c.phone, `Habari ${first(c.full_name)}, thank you for choosing ${company()}. Your price: ${s.quote.plan}, ${Z.kes(s.quote.upfront)} to pay before installation (installation fee${s.quote.extra ? ' and materials' : ''}), then ${Z.kes(s.quote.monthly)} a month. We will call you to book the day.`))}">💬 WhatsApp the price</a></div>` : ''}
+      act.innerHTML = `${c.phone && !(s.pay && s.pay.when === 'now') ? `<div class="card"><b>📲 Send the price to ${Z.esc(first(c.full_name))}</b><p class="hint" style="margin:4px 0">${Z.esc(s.quote.plan)} · ${Z.kes(s.quote.upfront)} to pay before installation, then ${Z.kes(s.quote.monthly)} a month.</p><a class="btn sec small" id="sl-quote-wa" target="_blank" rel="noopener" href="${Z.esc((Z.waHref ? Z.waHref : (p, t) => 'https://wa.me/' + Z.phone254(p) + '?text=' + encodeURIComponent(t))(c.phone, `Habari ${first(c.full_name)}, thank you for choosing ${company()}. Your price: ${s.quote.plan}, ${Z.kes(s.quote.upfront)} to pay before installation (installation fee${s.quote.extra ? ' and materials' : ''}), then ${Z.kes(s.quote.monthly)} a month. We will call you to book the day.`))}">💬 WhatsApp the price</a></div>` : ''}
         ${manager() ? `<div class="card" style="border-left:5px solid var(--warn)"><b>Next: book the installer</b> <span class="hint">(installation manager)</span>${s.quote.notes ? `<p class="hint" style="margin:4px 0">📝 ${Z.esc(s.quote.notes)}</p>` : ''}
           <div class="grid2" style="margin-top:6px"><div><label for="sl-i-tech">Installer</label><select id="sl-i-tech">${Z.opts(techs.map((p) => [p.id, p.full_name]))}</select></div>
-          <div><label for="sl-i-day">Day</label><input id="sl-i-day" type="date" value="${Z.ymd(new Date(Date.now() + 2 * 864e5))}"></div></div>
+          <div><label for="sl-i-day">Day</label><input id="sl-i-day" type="date" value="${Z.esc(s.wanted_day || Z.ymd(new Date(Date.now() + 2 * 864e5)))}"></div></div>
           <button class="btn" id="sl-i-go" style="margin-top:8px" ${techs.length ? '' : 'disabled'}>🛠️ Book the installation</button>${techs.length ? '' : '<p class="hint">No field techs in this area yet. Admin → People.</p>'}</div>`
         : '<div class="card"><b>Waiting for the installation manager to book an installer.</b></div>'}`;
       const g = Z.$('#sl-i-go', el); if (g) g.onclick = () => {
         const tech = Z.$('#sl-i-tech', el).value, day = Z.$('#sl-i-day', el).value;
         const row = { id: Z.uuid(), customer_id: c.id, area: c.area, kind: 'install', priority: 'normal', status: 'assigned', assigned_to: tech, scheduled_for: day, opened_by: Z.me.id,
-          summary: `🛠️ New install · ${s.quote.plan}${s.quote.notes ? ' · ' + s.quote.notes : ''}${c.landmark ? ' · ' + c.landmark : ''}\nCollect ${Z.kes(s.quote.upfront)} before connecting if not already paid.`.slice(0, 500), caller: `${c.full_name} ${c.phone || ''}`.trim() };
+          summary: `🛠️ New install · ${s.quote.plan}${s.quote.notes ? ' · ' + s.quote.notes : ''}${c.landmark ? ' · ' + c.landmark : ''}\n${s.pay && s.pay.when === 'now' ? 'Paid ' + Z.kes(s.pay.amount) + ' at the door.' : 'Collect ' + Z.kes(s.quote.upfront) + ' before connecting if not already paid.'}`.slice(0, 500), caller: `${c.full_name} ${c.phone || ''}`.trim() };
         Z.enqueue('ticket_insert', { row }); Z.toast('Booked. It is in ' + first(Z.personName(tech)) + '\'s jobs.'); Z.route();
         setTimeout(() => tell(`🛠️ Installation booked: ${c.full_name}${c.landmark ? ', ' + c.landmark : ''}. ${Z.personName(tech)}, ${Z.day(day)}. ${s.quote.plan}.`, [tech]), 400);
       };
@@ -250,7 +282,7 @@
         <button class="btn" id="sl-won">✅ Switch on as a customer</button></div>`;
       Z.$('#sl-won', el).onclick = async (e) => { e.target.disabled = true;
         if (!(await save({ status: 'active', install_date: c.install_date || Z.ymd() }, { won_at: new Date().toISOString(), won_by: Z.me.id }))) { e.target.disabled = false; return; }
-        task(`Add ${c.full_name} on the billing website`, `Installed and switched on in Zuri. ${s.quote ? s.quote.plan + ', ' + Z.kes(s.quote.monthly) + ' a month.' : ''}`, 'g:finance', 'customers/' + c.id);
+        task(`Add ${c.full_name} on the billing website`, `Installed and switched on in Zuri. ${s.quote ? s.quote.plan + ', ' + Z.kes(s.quote.monthly) + ' a month.' : ''}${s.quote && s.quote.lasts && s.quote.lasts !== 'Always' ? ' That monthly price lasts ' + s.quote.lasts + ', then standard.' : ''}`, 'g:finance', 'customers/' + c.id);
         Z.toast('Switched on. Finance has a task to add them on the billing website.'); Z.route();
         setTimeout(() => tell(`🎉 New customer connected: ${c.full_name} (${Z.areaName(c.area)})${s.quote ? ', ' + s.quote.plan : ''}. Sold by ${Z.personName(sv && sv.assigned_to) || '—'}, installed by ${Z.personName(ins && ins.assigned_to) || '—'}. Asante team!`, []), 400); };
     } else if (x.st === 'won') {
@@ -297,8 +329,10 @@
     const rows = await load().catch(() => []);
     const n = (k) => rows.filter((x) => x.st === k).length;
     const open = rows.filter((x) => !['lost', 'won'].includes(x.st)).length;
-    if (!open || !box.isConnected) return;
-    box.innerHTML = `<a class="card" href="#sales" id="sl-home" style="display:block;text-decoration:none;color:inherit;border-left:4px solid var(--brand)"><div class="row" style="justify-content:space-between"><b>💼 Sales · ${open} on the way</b><span>›</span></div>
+    if (!box.isConnected) return;
+    const door = '<a class="btn block" href="#door" id="sl-home-door" style="min-height:52px;font-size:17px;margin-bottom:10px">🚪 New door sale →</a>';
+    if (!open) { box.innerHTML = door; return; }
+    box.innerHTML = door + `<a class="card" href="#sales" id="sl-home" style="display:block;text-decoration:none;color:inherit;border-left:4px solid var(--brand)"><div class="row" style="justify-content:space-between"><b>💼 Sales · ${open} on the way</b><span>›</span></div>
       <div class="hint" style="margin:0">${[['new', 'to book a visit'], ['to_price', 'to price'], ['to_install', 'to book an installer'], ['installed', 'to switch on']].filter(([k]) => n(k)).map(([k, t]) => `${n(k)} ${t}`).join(' · ') || 'Visits and installations booked'}</div></a>`;
   };
 })();
