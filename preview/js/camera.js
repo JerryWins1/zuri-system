@@ -93,7 +93,12 @@
         words('<p style="font-weight:800;font-size:20px;margin-top:0">Opening the camera…</p><p>If your phone asks to use the camera, tap <b>Allow</b>.</p>');
         buttons(otherWays());
         let s;
-        try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 }, height: { ideal: 1200 } } }); }
+        const ask = (video) => navigator.mediaDevices.getUserMedia({ audio: false, video });
+        try {
+          try { s = await ask({ facingMode: { ideal: 'environment' }, width: { ideal: 1600 }, height: { ideal: 1200 } }); }
+          // Some older phones refuse the "ideal" picture size or the back-camera hint: try again with the plainest request before giving up.
+          catch (e1) { if (/NotAllowed|Security|PermissionDenied|NotReadable|TrackStart/.test(e1.name)) throw e1; s = await ask(true); }
+        }
         catch (e) { if (my === turn && !closed) trouble(/NotAllowed|Security|PermissionDenied/.test(e.name) ? 'blocked' : /NotReadable|TrackStart/.test(e.name) ? 'busy' : 'other'); return; }
         if (my !== turn || closed) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s;
