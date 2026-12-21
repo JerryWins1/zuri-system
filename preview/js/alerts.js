@@ -216,7 +216,7 @@
     const draw = () => {
       if (!code) {
         el.innerHTML = `<h2>📣 New alert</h2>${subtabs('new')}<p class="hint" style="margin-top:0">Which message?</p>
-          <div class="card list">${live.map((c) => `<a class="item" href="#alerts/new/${c.code}${args.slice(1).length ? '/' + args.slice(1).join('/') : ''}"><div class="grow"><div class="t"><b>${Z.esc(c.code)}</b> · ${Z.esc(c.name)}</div><div class="m">${Z.esc(c.hint || c.msg_en)}</div></div>${pill(PURPOSE[c.purpose])}</a>`).join('')}</div>`;
+          <div class="card list">${live.map((c) => `<a class="item" href="#alerts/new/${Z.esc(encodeURIComponent(c.code))}${args.slice(1).length ? '/' + args.slice(1).map((a) => Z.esc(encodeURIComponent(a))).join('/') : ''}"><div class="grow"><div class="t"><b>${Z.esc(c.code)}</b> · ${Z.esc(c.name)}</div><div class="m">${Z.esc(c.hint || c.msg_en)}</div></div>${pill(PURPOSE[c.purpose])}</a>`).join('')}</div>`;
         return;
       }
       const bl = blanksIn(code);
