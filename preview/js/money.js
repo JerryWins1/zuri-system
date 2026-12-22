@@ -81,7 +81,7 @@
       inArea(Z.sb.from('bills').select('*').eq('month', ym)).then(must),
       inArea(Z.sb.from('expenses').select('area,amount,receipt,date,payee,category').gte('date', m0).lt('date', m1)).then(must),
       inArea(Z.sb.from('cash_in').select('area,amount,date,category,from_name').gte('date', m0).lt('date', m1)).then(must),
-      inArea(Z.sb.from('payments').select('area,amount').gte('date', m0).lt('date', m1)).then(must),
+      Z.pageAll(() => inArea(Z.sb.from('payments').select('id,area,amount').gte('date', m0).lt('date', m1))),
     ]);
     const today = new Date(), dom = today.getDate();
     const sum = (a) => a.reduce((t, r) => t + Number(r.amount || 0), 0);
@@ -314,6 +314,10 @@
       // money record carries its own history: nothing can be altered without the alteration showing on the row.
       if (editing) {
         const was = editing;
+        delete row.recorded_by; delete row.project_id; delete row.no_project;  // an edit never changes who recorded it or its project tag
+        if (was.bill_id && was.approval === 'approved' && ['paid_from', 'payee', 'area'].some((k) => String(row[k] ?? '') !== String(was[k] ?? ''))) {
+          return Z.toast('This payment already counts against a bill. Changing who, where from or which area would count it twice. Change only the note, code or date, or undo the bill payment first.');
+        }
         Object.keys(editKeep).forEach((k) => { row[k] = editKeep[k]; });
         const LABEL = { payee: 'Paid to', category: 'Category', amount: 'Amount', date: 'Date', area: 'Area',
           paid_from: 'Paid from', ref: 'Code', receipt: 'Receipt', vat_amount: 'VAT', supplier_pin: 'KRA PIN', note: 'Note' };
@@ -702,11 +706,11 @@
     const ym = Z.ym(), m0 = monthStart(ym), m1 = monthStart(nextMonth(ym));
     const wk0 = Z.ymd(new Date(Date.now() - 6 * 864e5));
     const [counts, bills, exp, cin, pays, coll, week] = await Promise.all([
-      latestCounts(),
+      latestCounts(true),
       Z.sb.from('bills').select('*').eq('month', ym).then(must),
       Z.sb.from('expenses').select('area,amount,receipt').gte('date', m0).lt('date', m1).then(must),
       Z.sb.from('cash_in').select('area,amount').gte('date', m0).lt('date', m1).then(must),
-      Z.sb.from('payments').select('area,amount').gte('date', m0).lt('date', m1).then(must),
+      Z.pageAll(() => Z.sb.from('payments').select('id,area,amount').gte('date', m0).lt('date', m1)),
       Z.sb.rpc('collections_month', { p_month: ym }).then(must),
       // 🧾 Receipts this week (v2.32): the last 7 days, every area
       Z.sb.from('expenses').select('*').gte('date', wk0).lte('date', Z.ymd()).then(must),
@@ -780,7 +784,7 @@
       const m0 = monthStart(m), m1 = monthStart(nextMonth(m));
       const [exp, pays, cin] = await Promise.all([
         Z.sb.from('expenses').select('*').gte('date', m0).lt('date', m1).then(must),
-        Z.sb.from('payments').select('amount').gte('date', m0).lt('date', m1).then(must),
+        Z.pageAll(() => Z.sb.from('payments').select('id,amount').gte('date', m0).lt('date', m1)),
         Z.sb.from('cash_in').select('amount').gte('date', m0).lt('date', m1).then(must),
       ]);
       const ok = exp.filter((r) => r.approval !== 'waiting'), v = (r) => Number(r.vat_amount || 0);
@@ -810,7 +814,7 @@
       Z.sb.from('expenses').select('*').gte('date', m0).lt('date', m1).order('date').then(must),
       Z.sb.from('cash_in').select('*').gte('date', m0).lt('date', m1).order('date').then(must),
       Z.sb.from('cash_counts').select('*').gte('date', m0).lt('date', m1).order('date').then(must),
-      Z.sb.from('payments').select('*').gte('date', m0).lt('date', m1).order('date').then(must),
+      Z.pageAll(() => Z.sb.from('payments').select('*').gte('date', m0).lt('date', m1).order('date')),
     ]);
     const rows = [['Type', 'Area', 'Date', 'Category', 'Payee/From', 'Amount KES', 'Method', 'Ref', 'Approved by', 'Receipt', 'VAT KES', 'Supplier PIN', 'Note', 'Recorded by', 'Receipt photo']];
     exp.forEach((r) => rows.push(['Expense', Z.areaName(r.area), r.date, r.category, r.payee, -Math.abs(r.amount), r.paid_from, r.ref, r.approved_by, r.receipt, r.vat_amount, r.supplier_pin, r.note, r.recorded_by, r.receipt_path ? 'yes' : '']));

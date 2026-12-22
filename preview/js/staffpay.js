@@ -52,8 +52,11 @@
         <label class="row" style="gap:8px"><input type="checkbox" name="active" ${s.active ? 'checked' : ''}> Working for Zuri now</label>
         <div style="height:12px"></div><button class="btn block">Save</button>
       </form>`);
+    let saving = false;
     Z.$('#sf', sh.el).onsubmit = async (e) => {
       e.preventDefault();
+      if (saving) return;  // a double tap must not add the person twice
+      saving = true;
       const d = Z.formData(e.target);
       const row = { full_name: d.full_name.trim(), job_title: d.job_title.trim() || null, area: d.area || null, profile_id: d.profile_id || null,
         phone: d.phone.trim() || null, mpesa_number: d.mpesa_number.trim() || null, mpesa_name: d.mpesa_name.trim() || null, national_id: d.national_id.trim() || null,
@@ -62,7 +65,7 @@
         next_of_kin: d.next_of_kin.trim() || null, next_of_kin_phone: d.next_of_kin_phone.trim() || null, notes: d.notes.trim() || null, active: !!d.active, updated_at: new Date().toISOString() };
       const q = s.id ? Z.sb.from('staff').update(row).eq('id', s.id) : Z.sb.from('staff').insert(row);
       const { error } = await q;
-      if (error) return Z.fail(error);
+      if (error) { saving = false; return Z.fail(error); }
       sh.close(); Z.toast('Saved.'); Z.route();
     };
   }

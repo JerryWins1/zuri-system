@@ -2,7 +2,7 @@
 (function () {
   const Z = (window.Z = {});
   const C = window.ZURI_CONFIG || {};
-  Z.version = 'v2.86 · 2026-12-22';
+  Z.version = 'v2.87 · 2026-12-22';
   // Practice mode (?practice) runs on pretend data and keeps everything under its own names on the phone,
   // so practice work can never mix with — or be sent as — real work.
   Z.practice = !!window.ZURI_PRACTICE;
@@ -146,6 +146,17 @@
     const base = all ? Z.ref.areas : Z.ref.areas.filter((a) => a.active);
     if (current && !base.some((a) => a.code === current)) { const c = full.find((a) => a.code === current); if (c) return base.concat([c]); }
     return base;
+  };
+  // Every row of a query, a page at a time. The database returns at most 1000 rows per request, so a total
+  // summed from one plain select silently stops at 1000. `mk` builds a fresh query each time.
+  Z.pageAll = async (mk) => {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const r = await mk().order('id').range(from, from + 999);
+      if (r.error) throw r.error;
+      out.push(...r.data);
+      if (r.data.length < 1000) return out;
+    }
   };
   Z.areaName = (code) => (Z.ref.areas.find((a) => a.code === code) || {}).name || (code ? 'Zuri ' + code : '');
   Z.personName = (id) => (Z.ref.people.find((p) => p.id === id) || {}).full_name || '';
