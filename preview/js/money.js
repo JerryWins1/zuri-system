@@ -23,7 +23,7 @@
   const nextMonth = (ym, k = 1) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); return Z.ym(d); };
   const monthName = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
   const scopeAreas = () => (Z.area ? Z.ref.areas.filter((a) => a.code === Z.area) : Z.ref.areas.filter((a) => a.active));
-  const areaSelect = (name = 'area', sel) => `<select name="${name}" required>${Z.opts(Z.ref.areas.filter((a) => a.active).map((a) => [a.code, a.name]), sel || Z.area || Z.me.area || (Z.ref.areas[0] || {}).code)}</select>`;
+  const areaSelect = (name = 'area', sel) => `<select name="${name}" required>${Z.opts(Z.areaList(sel).map((a) => [a.code, a.name]), sel || Z.area || Z.me.area || (Z.ref.areas[0] || {}).code)}</select>`;
   const inArea = (q, col = 'area') => (Z.area ? q.eq(col, Z.area) : q);
   const must = (r) => { if (r.error) throw r.error; return r.data; };
   const ord = (n) => n + ([11, 12, 13].includes(n % 100) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));

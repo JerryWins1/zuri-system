@@ -323,7 +323,7 @@
       <form class="card" id="ce">
         <div class="grid2">
           ${input(FIELDS[0])}
-          <div><label>Area</label><select name="area">${Z.opts(Z.ref.areas.filter((a) => a.active || a.code === c.area).map((a) => [a.code, a.name]), c.area)}</select></div>
+          <div><label>Area</label><select name="area">${Z.opts(Z.areaList(c.area).filter((a) => a.active || a.code === c.area).map((a) => [a.code, a.name]), c.area)}</select></div>
           <div><label>Status</label><select name="status">${Z.opts(STATUSES, c.status)}</select></div>
           <div id="pause-box" style="grid-column:1/-1" hidden>
             <label>Why is this customer suspended?</label>

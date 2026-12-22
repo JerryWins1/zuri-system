@@ -31,12 +31,15 @@
       return;
     }
     const wk = new Date(Date.now() - 7 * 864e5).toISOString();
-    const [rows, recent, st, log] = await Promise.all([
+    let [rows, recent, st, log] = await Promise.all([
       Z.sb.from('expenses').select('*').eq('approval', 'waiting').order('created_at').limit(300).then(must),
       Z.sb.from('expenses').select('*').eq('approval', 'approved').gte('approved_at', wk).order('approved_at', { ascending: false }).limit(40).then(must),
       getSetting(),
       Z.sb.from('money_approval_log').select('*').neq('action', 'approved').order('at', { ascending: false }).limit(8).then(must).catch(() => []),
     ]);
+    const tied = Z.me.area && Z.me.role !== 'admin';  // an area-tied person sees and approves only their own area's payments
+    const inMine = (r) => !tied || r.area === Z.me.area;
+    rows = rows.filter(inMine); recent = recent.filter(inMine);
     const forMe = rows.filter((r) => r.created_by !== Z.me.id), mine = rows.filter((r) => r.created_by === Z.me.id);
     const sum = (a) => a.reduce((t, r) => t + Number(r.amount || 0), 0);
     const item = (r, mode) => `<div class="item ap-item" data-id="${Z.esc(r.id)}" style="flex-wrap:wrap;align-items:flex-start">
@@ -118,7 +121,8 @@
   Z.approvalsHomeCard = async () => {
     if (!Z.isFinance() || !(await Z.ts.ok())) return '';
     let rows = [];
-    try { rows = must(await Z.sb.from('expenses').select('id,amount,created_by').eq('approval', 'waiting').limit(300)); } catch (e) { return ''; }
+    try { rows = must(await Z.sb.from('expenses').select('id,amount,created_by,area').eq('approval', 'waiting').limit(300)); } catch (e) { return ''; }
+    if (Z.me.area && Z.me.role !== 'admin') rows = rows.filter((r) => r.area === Z.me.area);
     const forMe = rows.filter((r) => r.created_by !== Z.me.id), mine = rows.length - forMe.length;
     if (!rows.length) return '';
     const kes = forMe.reduce((t, r) => t + Number(r.amount || 0), 0);

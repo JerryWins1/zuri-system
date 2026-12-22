@@ -168,7 +168,7 @@
           <p class="hint">No customer yet (new install enquiry)? Leave this empty and fill in the caller.</p>
         </div>`}
         <div class="grid2">
-          <div><label>Area</label><select name="area" id="nj-area" ${Z.isField() && Z.me.area ? 'disabled' : ''}>${Z.opts(Z.ref.areas.filter((a) => a.active).map((a) => [a.code, a.name]), area)}</select></div>
+          <div><label>Area</label><select name="area" id="nj-area" ${Z.isField() && Z.me.area ? 'disabled' : ''}>${Z.opts(Z.areaList(area).map((a) => [a.code, a.name]), area)}</select></div>
           <div><label>Type of job</label><select name="kind">${Z.opts(KINDS, 'fault')}</select></div>
         </div>
         <label>What's wrong / what's needed</label>
@@ -214,7 +214,7 @@
             chosen = res.find((c) => c.id === a.dataset.id);
             Z.$('#nj-cust', el).innerHTML = custChip(chosen);
             Z.$('#nj-find', el).hidden = true;
-            Z.$('#nj-area', el).value = chosen.area; fillTechs(); outage();
+            { const sa = Z.$('#nj-area', el); if (chosen.area && ![...sa.options].some((o) => o.value === chosen.area)) sa.add(new Option(Z.areaName(chosen.area), chosen.area)); sa.value = chosen.area; } fillTechs(); outage();
             Z.$('#nj-clear', el).onclick = (ev) => { ev.preventDefault(); chosen = null; Z.$('#nj-cust', el).innerHTML = ''; Z.$('#nj-find', el).hidden = false; checkExp(); };
             // the search list doesn't carry the payment date — fetch it, then check for an expired package
             const pick = chosen; customersFor([pick.id]).then((m) => { if (chosen === pick && m[pick.id]) { chosen = { ...pick, ...m[pick.id] }; checkExp(); } }).catch(() => {});
