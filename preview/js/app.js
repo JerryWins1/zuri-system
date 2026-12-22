@@ -2,7 +2,7 @@
 (function () {
   const Z = (window.Z = {});
   const C = window.ZURI_CONFIG || {};
-  Z.version = 'v2.85 · 2026-12-21';
+  Z.version = 'v2.86 · 2026-12-22';
   // Practice mode (?practice) runs on pretend data and keeps everything under its own names on the phone,
   // so practice work can never mix with — or be sent as — real work.
   Z.practice = !!window.ZURI_PRACTICE;
@@ -136,8 +136,16 @@
     const err = a.error || p.error || v.error || c.error;
     if (err) { if (Z.isNet(err)) return; throw err; }
     // tied to one area (not admin): every area list in the app holds just that one, so no form can save into another area
-    Z.ref = { areas: (Z.me && Z.me.area && Z.me.role !== 'admin') ? a.data.filter((x) => x.code === Z.me.area) : a.data, people: p.data, vis: v.data, cfd: c.data };
+    Z.ref = { allAreas: a.data, areas: (Z.me && Z.me.area && Z.me.role !== 'admin') ? a.data.filter((x) => x.code === Z.me.area) : a.data, people: p.data, vis: v.data, cfd: c.data };
     Z.set('ref', Z.ref);
+  };
+  // Areas to offer in a form. A person tied to one area is offered only theirs for NEW work, but a record
+  // from another area keeps its own area: pass that record's area and it is added, so saving never moves it.
+  Z.areaList = (current, all) => {
+    const full = Z.ref.allAreas || Z.ref.areas;
+    const base = all ? Z.ref.areas : Z.ref.areas.filter((a) => a.active);
+    if (current && !base.some((a) => a.code === current)) { const c = full.find((a) => a.code === current); if (c) return base.concat([c]); }
+    return base;
   };
   Z.areaName = (code) => (Z.ref.areas.find((a) => a.code === code) || {}).name || (code ? 'Zuri ' + code : '');
   Z.personName = (id) => (Z.ref.people.find((p) => p.id === id) || {}).full_name || '';

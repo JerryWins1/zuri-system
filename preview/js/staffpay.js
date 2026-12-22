@@ -32,7 +32,7 @@
         <div class="grid2">
           <div><label>Full name</label><input name="full_name" required value="${Z.esc(s.full_name || '')}"></div>
           <div><label>Job</label><input name="job_title" value="${Z.esc(s.job_title || '')}" placeholder="e.g. Field technician"></div>
-          <div><label>Area</label><select name="area"><option value="">Any area</option>${Z.opts(Z.ref.areas.map((a) => [a.code, a.name]), s.area || '')}</select></div>
+          <div><label>Area</label><select name="area"><option value="">Any area</option>${Z.opts(Z.areaList(s.area, true).map((a) => [a.code, a.name]), s.area || '')}</select></div>
           <div><label>Zuri login (if they have one)</label><select name="profile_id"><option value="">— none —</option>${Z.opts(people.map((p) => [p.id, p.full_name]), s.profile_id || '')}</select></div>
           <div><label>Phone</label><input name="phone" type="tel" value="${Z.esc(s.phone || '')}"></div>
           <div><label>M-Pesa number (we pay this)</label><input name="mpesa_number" type="tel" value="${Z.esc(s.mpesa_number || '')}" placeholder="07…"></div>

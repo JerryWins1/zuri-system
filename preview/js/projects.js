@@ -561,7 +561,7 @@
 
   function headSheet(p) {
     const sh = Z.sheet('✏️ ' + p.name, `<form id="ph-f"><label for="ph-name">Name</label><input id="ph-name" name="name" value="${Z.esc(p.name)}" required maxlength="80">
-      <label for="ph-area">Service area</label><select id="ph-area" name="area"><option value="">A new area — not in Zuri yet</option>${Z.opts(Z.ref.areas.map((a) => [a.code, a.name]), p.area || '')}</select>
+      <label for="ph-area">Service area</label><select id="ph-area" name="area"><option value="">A new area — not in Zuri yet</option>${Z.opts(Z.areaList(p.area, true).map((a) => [a.code, a.name]), p.area || '')}</select>
       <label for="ph-notes">Notes</label><textarea id="ph-notes" name="notes">${Z.esc(p.notes || '')}</textarea>
       <div style="height:12px"></div><button class="btn block">Save</button></form>
       ${p.status === 'plan' ? '<div style="height:10px"></div><button type="button" class="btn sec block" id="ph-del">🗑️ Delete this plan</button>' : ''}
