@@ -184,7 +184,7 @@
     const [manual, tagged, pays, cin, snaps] = await Promise.all([
       S.actuals(p.id),
       S.mode === 'db' ? q('tag', () => Z.sb.from('expenses').select('id,date,amount,category,payee,approval,bill_id').eq('project_id', p.id)) : Promise.resolve([]),
-      p.area ? q('pay', () => Z.sb.from('payments').select('date,amount').eq('area', p.area).gte('date', lym + '-01')) : Promise.resolve([]),
+      p.area ? q('pay', async () => ({ data: await Z.pageAll(() => Z.sb.from('payments').select('id,date,amount').eq('area', p.area).gte('date', lym + '-01')) })) : Promise.resolve([]),
       p.area ? q('cin', () => Z.sb.from('cash_in').select('date,amount').eq('area', p.area).gte('date', lym + '-01')) : Promise.resolve([]),
       p.area ? q('snap', () => Z.sb.from('billing_snapshots').select('*').eq('area', p.area)) : Promise.resolve([]),
     ]);
