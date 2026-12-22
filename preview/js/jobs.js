@@ -22,7 +22,7 @@
   function overlay(tickets) {
     const byId = new Map(tickets.map((t) => [t.id, { ...t }]));
     for (const q of pend()) {
-      if (q.op === 'ticket_insert' && !byId.has(q.data.row.id)) byId.set(q.data.row.id, { ...q.data.row, ticket_no: '…', opened_at: new Date(q.at).toISOString(), _local: true });
+      if (q.op === 'ticket_insert' && !byId.has(q.data.row.id)) byId.set(q.data.row.id, { status: q.data.row.assigned_to ? 'assigned' : 'open', ...q.data.row, ticket_no: '…', opened_at: new Date(q.at || q.t || Date.now()).toISOString(), _local: true });
       if (q.op === 'ticket_update' && byId.has(q.data.id)) Object.assign(byId.get(q.data.id), q.data.fields, { _local: true });
     }
     return [...byId.values()];
@@ -127,7 +127,7 @@
       Z.toast(`${data.opened} new payment follow-up${data.opened === 1 ? '' : 's'} · ${data.closed} closed (renewed).`);
       Z.route();
     };
-    Z.onSynced = () => { if (location.hash.startsWith('#jobs')) Z.route(); };
+    Z.onSynced = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (location.hash.startsWith('#jobs')) Z.route(); };  // never redraw under someone typing
     // ⏱ v2.33: outage banner · how many texts are due · nearest first
     if (Z.outageBox && !offline) Z.outageBox(Z.$('#j-outage', el), 'jobs', Z.isField() ? null : Z.area || null);
     const tn = Z.$('#j-texts-n', el);

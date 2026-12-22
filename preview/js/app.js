@@ -2,7 +2,7 @@
 (function () {
   const Z = (window.Z = {});
   const C = window.ZURI_CONFIG || {};
-  Z.version = 'v2.84 · 2026-12-16';
+  Z.version = 'v2.85 · 2026-12-21';
   // Practice mode (?practice) runs on pretend data and keeps everything under its own names on the phone,
   // so practice work can never mix with — or be sent as — real work.
   Z.practice = !!window.ZURI_PRACTICE;
@@ -29,7 +29,7 @@
   Z.esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   Z.fmt = (n) => (n == null || n === '' ? '—' : Math.round(Number(n) || 0).toLocaleString('en-KE'));
   Z.kes = (n) => 'KES ' + Z.fmt(n);
-  Z.num = (v) => { if (v == null || v === '') return null; const n = Number(String(v).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : null; };
+  Z.num = (v) => { if (v == null || v === '') return null; const s = String(v).replace(/[^\d.\-]/g, ''); if (!/\d/.test(s)) return null; const n = Number(s); return isFinite(n) ? n : null; };
   Z.uuid = () => (crypto.randomUUID ? crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
   Z.$ = (s, r = document) => r.querySelector(s);
@@ -326,7 +326,7 @@
       const { data: s } = await Z.sb.auth.getSession();
       if (s.session) enter(s.session).catch(Z.fail); else show('login');
     };
-    const out = async () => { await Z.sb.auth.signOut(); Z.me = null; localStorage.removeItem(PFX + 'me'); show('login'); };
+    const out = async () => { try { await Z.sb.auth.signOut(); } catch (e) { /* offline */ } try { await Z.sb.auth.signOut({ scope: 'local' }); } catch (e) { /* nothing saved */ } Z.me = null; localStorage.removeItem(PFX + 'me'); show('login'); };
     Z.logout = out;
     Z.$('#b-logout2').onclick = out;
     Z.$('#b-recheck').onclick = async () => { const { data } = await Z.sb.auth.getSession(); if (data.session) enter(data.session).catch(Z.fail); };
