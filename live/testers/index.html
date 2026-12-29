@@ -1,0 +1,1477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zuri Testers' List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23504F">
+<style>
+  :root { --bg:#F7F4EC; --surface:#fff; --surface-2:#EFEAE0; --ink:#1F2622; --soft:#55605B; --faint:#6E7873; --brand:#23504F; --brand-soft:#23504F14; --now:#D96C4F; --now-soft:#D96C4F1C; --ok:#2F6E52; --ok-soft:#2F6E521C; --line:#E2DCCF; --line-strong:#C9C1AE; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#15191A; --surface:#1D2224; --surface-2:#262C2E; --ink:#ECEAE3; --soft:#B2B8B2; --faint:#8F9893; --brand:#7FB4B1; --brand-soft:#7FB4B122; --now:#F08A6A; --now-soft:#F08A6A22; --ok:#6DC296; --ok-soft:#6DC29622; --line:#2E3537; --line-strong:#45504F; } }
+  :root[data-theme="dark"] { --bg:#15191A; --surface:#1D2224; --surface-2:#262C2E; --ink:#ECEAE3; --soft:#B2B8B2; --faint:#8F9893; --brand:#7FB4B1; --brand-soft:#7FB4B122; --now:#F08A6A; --now-soft:#F08A6A22; --ok:#6DC296; --ok-soft:#6DC29622; --line:#2E3537; --line-strong:#45504F; }
+  * { box-sizing:border-box; } html,body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif; font-size:16px; line-height:1.45; padding-bottom:40px; }
+  header { max-width:640px; margin:0 auto; padding:16px 16px 6px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header h1 { margin:0; font-size:21px; font-weight:800; color:var(--brand); } header h1 small { display:block; font-size:12.5px; font-weight:600; color:var(--faint); }
+  .prog { font-size:13px; font-weight:800; color:var(--ok); background:var(--ok-soft); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+  main { max-width:640px; margin:0 auto; padding:6px 14px 20px; }
+  .bar { height:8px; background:var(--surface-2); border-radius:999px; overflow:hidden; margin:4px 0 12px; } .bar i { display:block; height:100%; background:var(--ok); width:0; transition:width .4s; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .now { background:var(--now-soft); border:2px solid var(--now); border-radius:22px; padding:18px; margin-bottom:12px; }
+  .now .lbl { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:var(--now); display:flex; justify-content:space-between; }
+  .now h2 { margin:6px 0 2px; font-size:24px; line-height:1.2; } .now .why { color:var(--soft); font-size:15px; margin-bottom:10px; }
+  .now ol { margin:0 0 10px 18px; padding:0; font-size:15.5px; } .now li { margin:7px 0; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .links a { font-size:15px; font-weight:800; text-decoration:none; color:#fff; background:var(--brand); border-radius:999px; padding:10px 15px; min-height:44px; display:inline-flex; align-items:center; }
+  .btns { display:flex; gap:8px; } .btns button { font:inherit; font-weight:800; font-size:16px; padding:13px; border-radius:14px; border:none; cursor:pointer; min-height:48px; }
+  .btns .done { flex:1; background:var(--ok); color:#fff; } .btns .skip { background:var(--surface); color:var(--soft); border:1px solid var(--line-strong); }
+  .tell { margin-top:12px; } .say .sayh { display:block; margin-bottom:4px; } .tell textarea { width:100%; font:inherit; font-size:15px; padding:10px 12px; border:1.5px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink); min-height:64px; resize:vertical; }
+  .tell .row { display:flex; gap:8px; margin-top:6px; align-items:center; } .tell button { font:inherit; font-weight:700; padding:9px 14px; border-radius:10px; border:1px solid var(--line-strong); background:var(--surface); color:var(--brand); cursor:pointer; min-height:40px; }
+  .next { background:var(--brand-soft); border:1px dashed var(--brand); border-radius:14px; padding:10px 14px; margin-bottom:14px; font-size:14px; } .next b { color:var(--brand); font-size:11px; letter-spacing:.1em; text-transform:uppercase; display:block; }
+  h3 { margin:16px 0 6px; font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); display:flex; justify-content:space-between; }
+  .row { display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:14.5px; cursor:pointer; }
+  .row:first-of-type { border-top:none; }
+  .row .chk { width:26px; height:26px; border-radius:7px; border:2px solid var(--line-strong); flex:none; display:flex; align-items:center; justify-content:center; font-size:15px; color:#fff; }
+  .row.done .chk { background:var(--ok); border-color:var(--ok); } .row.done span.t { text-decoration:line-through; color:var(--faint); }
+  .row.cur .chk { border-color:var(--now); } .row.cur span.t { color:var(--now); font-weight:800; }
+  .row.skip span.t { color:var(--faint); font-style:italic; } .row span.t { flex:1; } .row .m { font-size:12px; color:var(--faint); white-space:nowrap; }
+  .row .chk { width:30px; height:30px; } .row a.play { flex:none; font-weight:800; font-size:13.5px; color:#fff; background:var(--brand); border-radius:999px; padding:7px 12px; text-decoration:none; min-height:34px; display:inline-flex; align-items:center; }
+  label { display:block; font-size:13px; font-weight:700; color:var(--soft); margin:10px 0 4px; }
+  input, select { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:1.5px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink); }
+  .seg { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; } .seg button { flex:1 1 45%; font:inherit; font-weight:700; font-size:15px; padding:12px; min-height:48px; border-radius:12px; border:1.5px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; text-align:left; }
+  .seg button.on { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+  .big { width:100%; font:inherit; font-weight:800; font-size:17px; padding:14px; border-radius:14px; border:none; background:var(--brand); color:#fff; cursor:pointer; min-height:50px; }
+  .win { background:linear-gradient(160deg,#F2B134,#D96C4F 55%,#23504F); color:#fff; border-radius:22px; padding:24px; text-align:center; margin-bottom:12px; } .win h2 { margin:6px 0; font-size:26px; }
+  .foot { font-size:12px; color:var(--faint); text-align:center; margin-top:18px; } .foot button, .foot a { font:inherit; font-size:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); border-radius:8px; padding:4px 9px; cursor:pointer; text-decoration:none; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:10px; font-weight:600; font-size:14px; z-index:50; max-width:90vw; opacity:0; transition:opacity .2s; pointer-events:none; } .toast.show { opacity:1; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-size:12px; color:var(--faint); text-transform:uppercase; }
+  .pill { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--soft); } .pill.ok { background:var(--ok-soft); color:var(--ok); }
+  /* v2.0 · the test script */
+  :root { --bad:#B23A2E; --bad-soft:#B23A2E1A; --amber:#9A6200; --amber-soft:#E8A31726; --grey:#C9C1AE; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad:#F08A7E; --bad-soft:#F08A7E22; --amber:#F2C25B; --amber-soft:#F2C25B22; --grey:#45504F; } }
+  :root[data-theme="dark"] { --bad:#F08A7E; --bad-soft:#F08A7E22; --amber:#F2C25B; --amber-soft:#F2C25B22; --grey:#45504F; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; } .chip { font-size:13px; font-weight:800; padding:5px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--soft); white-space:nowrap; }
+  .chip.coin { color:#8A5A00; background:#F2B13426; border-color:#F2B13466; } .chip.late { color:var(--bad); background:var(--bad-soft); border-color:transparent; }
+  .chip.timer.over { color:var(--amber); background:var(--amber-soft); border-color:transparent; }
+  .sx { background:var(--surface); border:2px solid var(--brand); border-radius:20px; padding:16px; margin-bottom:12px; }
+  .sx .lbl { font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:800; color:var(--brand); display:flex; justify-content:space-between; gap:8px; }
+  .sx h2 { margin:4px 0 10px; font-size:20px; line-height:1.25; }
+  .sx .part { border-radius:14px; padding:12px; margin:8px 0; } .sx .part b.h { display:block; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px; }
+  .sx .do { background:var(--now-soft); } .sx .do b.h { color:var(--now); } .sx .do p { margin:0; font-size:17px; line-height:1.45; }
+  .sx .see { background:var(--ok-soft); } .sx .see b.h { color:var(--ok); } .sx .see p { margin:0; font-size:15.5px; }
+  .sx .tip { font-size:13.5px; color:var(--soft); margin:6px 0 0; }
+  .sx .copy { display:flex; gap:8px; align-items:center; margin-top:8px; background:var(--surface); border:1px dashed var(--line-strong); border-radius:10px; padding:6px 8px; font-family:ui-monospace,Menlo,monospace; font-size:13.5px; word-break:break-all; }
+  .sx .copy span { flex:1; } .sx .copy button { font:inherit; font-family:-apple-system,system-ui,sans-serif; font-weight:800; font-size:13px; border:none; border-radius:8px; background:var(--brand); color:#fff; padding:8px 10px; min-height:36px; cursor:pointer; }
+  .sx a.open { display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; font-weight:800; font-size:15.5px; color:#fff; background:var(--brand); border-radius:14px; padding:12px; min-height:48px; margin:8px 0; }
+  .ans { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; } .ans button { font:inherit; font-weight:800; font-size:15px; padding:12px 6px; border-radius:14px; border:2px solid var(--line-strong); background:var(--surface); color:var(--ink); min-height:64px; cursor:pointer; line-height:1.2; }
+  .ans button.ok.on { background:var(--ok); border-color:var(--ok); color:#fff; } .ans button.fail.on { background:var(--bad); border-color:var(--bad); color:#fff; } .ans button.unsure.on { background:var(--amber); border-color:var(--amber); color:#fff; }
+  .what { margin-top:10px; background:var(--surface-2); border-radius:14px; padding:12px; } .what textarea { width:100%; font:inherit; font-size:16px; padding:10px; border:1.5px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink); min-height:80px; }
+  .what .hint { font-size:13px; color:var(--faint); margin:4px 0 8px; } .what img { max-width:120px; max-height:160px; border-radius:8px; display:block; margin-top:6px; border:1px solid var(--line); }
+  .what .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .what .row2 > * { font:inherit; font-weight:800; font-size:15px; padding:11px 14px; border-radius:12px; min-height:46px; cursor:pointer; border:1px solid var(--line-strong); background:var(--surface); color:var(--brand); display:inline-flex; align-items:center; }
+  .what .row2 .save { background:var(--brand); color:#fff; border:none; flex:1; justify-content:center; }
+  .nav2 { display:flex; justify-content:space-between; gap:8px; margin-top:12px; } .nav2 button { font:inherit; font-weight:800; font-size:15px; padding:11px 14px; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); min-height:46px; cursor:pointer; } .nav2 button:disabled { opacity:.4; cursor:default; }
+  .dots { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0 0; } .dots button { width:30px; height:30px; border-radius:8px; border:1.5px solid var(--line-strong); background:var(--surface); font:inherit; font-size:12px; font-weight:800; color:var(--soft); cursor:pointer; padding:0; }
+  .dots button.ok { background:var(--ok); border-color:var(--ok); color:#fff; } .dots button.fail { background:var(--bad); border-color:var(--bad); color:#fff; } .dots button.unsure { background:var(--amber); border-color:var(--amber); color:#fff; }
+  .dots button.cur { outline:3px solid var(--now); outline-offset:1px; } .dots button:disabled { opacity:.35; cursor:default; }
+  .scroll-x { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table.grid { border-collapse:separate; border-spacing:2px; font-size:12px; width:auto; } table.grid th, table.grid td { padding:3px 5px; border:none; white-space:nowrap; }
+  table.grid td.s { max-width:150px; overflow:hidden; text-overflow:ellipsis; position:sticky; left:0; background:var(--surface); z-index:1; }
+  table.grid td.c { width:30px; height:24px; border-radius:5px; text-align:center; font-weight:800; cursor:pointer; color:#fff; }
+  td.c.ok { background:var(--ok); } td.c.fail { background:var(--bad); } td.c.unsure { background:var(--amber); } td.c.none { background:var(--surface-2); color:var(--faint); }
+  .tcard { border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; background:var(--surface); } .tcard h4 { margin:0 0 4px; font-size:16px; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:13.5px; } .kv b { color:var(--soft); font-weight:700; }
+  .flag { display:inline-block; font-size:12px; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--bad-soft); color:var(--bad); margin:2px 4px 2px 0; } .flag.amber { background:var(--amber-soft); color:var(--amber); } .flag.ok { background:var(--ok-soft); color:var(--ok); }
+  .red { border-left:4px solid var(--bad); padding:6px 8px; margin:6px 0; background:var(--bad-soft); border-radius:8px; font-size:13.5px; } .red.unsure { border-color:var(--amber); background:var(--amber-soft); }
+  .red img { max-width:110px; max-height:150px; border-radius:6px; display:block; margin-top:4px; }
+  .mini { font:inherit; font-size:13px; font-weight:800; padding:7px 10px; border-radius:9px; border:1px solid var(--line-strong); background:var(--surface); color:var(--brand); cursor:pointer; min-height:36px; margin:4px 4px 0 0; }
+  .mini.go { background:var(--brand); color:#fff; border:none; } a.mini { display:inline-flex; align-items:center; text-decoration:none; }
+  .form3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; } .form3 input { padding:8px; font-size:15px; } .form3 label { margin:4px 0 2px; font-size:12px; }
+  .banner { background:var(--amber-soft); border:1px solid var(--amber); color:var(--ink); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+  /* v2.5 · the test coach: collapsible challenge cards, ease faces, the board's "how hard" list and coverage */
+  .bwc.shut { padding:12px 16px; } .bwc.shut h2 { margin:4px 0 0; font-size:17px; } .bwh { cursor:pointer; display:flex; justify-content:space-between; gap:8px; align-items:flex-start; } .bwh .caret { color:var(--faint); font-size:15px; flex:none; padding-top:3px; }
+  .sx .say { font-style:italic; margin:4px 0 0; } .bw-after label { margin-top:12px; }
+  .faces { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; } .faces button { font:inherit; font-size:11.5px; font-weight:700; line-height:1.15; padding:8px 2px; min-height:64px; border-radius:12px; border:2px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; } .faces button span { display:block; font-size:24px; margin-bottom:2px; }
+  .faces button.on, .seg3 button.on { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+  .seg3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .seg3 button { font:inherit; font-weight:800; font-size:14.5px; padding:10px 4px; min-height:48px; border-radius:12px; border:2px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; }
+  .hard { border:2px solid var(--brand); } .hardh { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .hardh h2 { margin:0; font-size:20px; color:var(--brand); } .hardh span { font-size:12.5px; color:var(--faint); white-space:nowrap; }
+  .hsub { margin:4px 0 8px; font-size:13.5px; color:var(--soft); } .hsort { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; } .hsort button { font:inherit; font-size:12.5px; font-weight:700; padding:6px 10px; min-height:34px; border-radius:999px; border:1px solid var(--line-strong); background:var(--surface); color:var(--soft); cursor:pointer; } .hsort button.on { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .hlist { margin:0; padding:0; list-style:none; } .hlist li { border-top:1px solid var(--line); } .hlist li:first-child { border-top:none; } .hlist summary { display:flex; gap:10px; padding:9px 0; cursor:pointer; list-style:none; } .hlist summary::-webkit-details-marker { display:none; }
+  .hlist .hn { flex:none; width:24px; height:24px; border-radius:999px; background:var(--now-soft); color:var(--now); font-weight:800; font-size:12.5px; display:flex; align-items:center; justify-content:center; } .hlist .ht { flex:1; min-width:0; } .hlist .ht b { display:block; font-size:14.5px; } .hlist .hm { display:block; font-size:12px; color:var(--faint); overflow-wrap:anywhere; } .hlist .hc { display:block; margin-top:2px; }
+  .hlist .hd { font-size:13px; padding:0 0 10px 34px; overflow-wrap:anywhere; } .hlist .hd > div { margin:3px 0; }
+  .cov { margin-bottom:12px; } .covh { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:14.5px; } .covh span { color:var(--soft); font-size:13px; }
+  .stack { display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--surface-2); margin:6px 0; } .stack i { display:block; height:100%; } .stack i.ok, .covk i.ok { background:var(--ok); } .stack i.old, .covk i.old { background:var(--amber); }
+  .covk { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12.5px; color:var(--soft); } .covk i { display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line-strong); margin-right:4px; vertical-align:-1px; }
+  .cov details, .card > details, .tcard details { margin-top:6px; font-size:13.5px; } .cov summary, .card > details > summary, .tcard summary { cursor:pointer; font-weight:700; color:var(--brand); padding:4px 0; }
+  .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; } .tags .pill { white-space:normal; }
+  table.dd { font-size:12.5px; } table.dd th, table.dd td { padding:4px 5px; } details.said { margin:0 0 2px; } details.said summary { font-weight:600; color:var(--ink); padding:0; }
+</style>
+</head>
+<body>
+<header><h1>🧪 Zuri Testers' List <small id="sub">One step at a time · tick as you go</small></h1><span class="prog" id="prog" hidden>0 / 0</span></header>
+<main id="main"><div class="card">Loading…</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../vendor/supabase-js-2.45.4.js"></script>
+<script>/* own copy first, so a blocked or slow CDN cannot break the page; the CDN is only the fallback */
+if (!window.supabase) { document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"><\/script>'); }</script>
+<script>
+  // v2.48: a Business Week link on this phone means "use the training copy" from now on (see ../index.html).
+  try { if (/[?&](bw|training)\b/.test(location.search)) localStorage.setItem('zuri_bw_train', '2026-10-31'); } catch (e) {}
+</script>
+<script src="../js/config.js"></script>
+<script src="../js/selfcheck.js?v=81"></script>
+<script src="../js/gate.js?v=87"></script>
+<script src="../js/checklist_data.js?v=54"></script>
+<script>
+(function () {
+  const VERSION = 'v2.27 · 2026-11-06';
+  // v2.14 (30 Oct): the four script holes the squad found on 29 Oct — the Qty box on parts, the Category the expense form demands, the real wording of the offline badge, and laptops (tabs on the left, not the bottom). Also a 💬 Say something box on every step, so a tester can speak up without having to mark the step failed (Emmanuel asked; it is open to all five).
+  // v2.13 (29 Oct): one short link for the squad (/preview/t/) and names tapped, not typed — the log held "Kevin ngugi" and "kevin ngugi" as two people.
+  // v2.12 (29 Oct): ?script=day — one customer followed from the phone call to the books, across all four jobs (scripts/day.json).
+  // v2.11 (28 Oct): the 🎯 focus card names whoever set the plan (tester_plan.by_who), not always Jerry — Emmanuel now runs the squad.
+  // v2.10 (27 Oct): ✉️ Alerts by email — callcenter.json 1.4 (cal-08: a customer's yes to emails, with a note), admin.json 1.6 (aal-11–13: the Email part of Send it, BCC and the words, the batch size).
+  // v2.9 (22 Oct): 📣 Alerts in the scripts — callcenter.json 1.3 (cal), admin.json 1.5 (aal, after agl), field.json 1.3 (fal).
+  // v2.8 (20 Oct): admin.json 1.4 — session agl, 🚀 Getting ready (the partners' go-live list): HQ card, one step at a time, Done, I'm stuck, a step that waits, the whole list.
+  // v2.7 (16 Oct): a “Watch: your coach (2 min)” link under the Feedback Studio button.
+  // v2.5 (16 Oct): the TEST COACH. ?bw: a big first button "▶ Open Zuri with my coach" (?training&bw&r=&n=) — the steps now show
+  //       inside Zuri and this page is the backup and the full list. Cards open one at a time (the clock for a challenge starts
+  //       when its card opens). New kinds: 🧠 real-world problems ("scenario": the situation, 💡 Show me how, then "What did you
+  //       do?", the good ending and "Did you end the same way?") and the caller's "scenario-call" (what to say, what to check).
+  //       After every ✅ a 1–5 ease face; the done row carries the JSON note {v,via:'page',s,ease,hint,self,said}.
+  //       The board's Business Week part gains 🔎 How hard is each step (the main output: lowest ease, 🆘 stuck, slow, ❌, missed
+  //       screen), 🧪 Is everything tested (features d.feats and screens d.routes, per app version — an older pass = re-check),
+  //       🌱 How each tester is doing, and per person per day ⏱ median time, 😊 ease, 💡 hints, 🆘 stuck, 🧠 results.
+  //       'auto:' rows (stuck, screen coverage) never count as problems, notes or pay; pay is unchanged.
+  // v2.4 (15 Oct): every Business Week tick records the Zuri app version it was done on ("v2.4 · app v2.35").
+  // v2.3 (14 Oct): Business Week moved one day later — Sat 17 → Fri 23 Oct (Kenya). Only the header label changes here; the days,
+  //       dates and billing files come from scripts/business_week.json v1.1 (the new VERSION also refreshes the cached JSON).
+  // v2.2 (13 Oct): 🏢 BUSINESS WEEK (then 16–22 Oct; now 17–23 Oct, see v2.3). testers/?bw is the page for the 8 Business Week testers: pick your name and role
+  //       (or ride in the link: ?bw&r=C1&n=Mary), see TODAY's challenges for your role (time, do this, where, “you should end
+  //       with…”), tick ✅ or report ❌, copy the pretend M-Pesa messages, download the billing files. Rows go to tester_log with the
+  //       step tag bw:d<day>:<role>:<challenge>, so the board groups them. The board (?board) gains a 🏢 Business Week part at the
+  //       top: per person per day — challenges done, problems, what they actually did in Zuri, KES earned/paid/owed, confirm
+  //       problems, mark paid. Challenges come from scripts/business_week.json (made by tools/make_business_week.py).
+  // v2.1 (12 Oct): ONE-SCRIPT LINKS — testers/?script=projects&n=Nicholas&code=ZURI-TEST opens only the 📈 Projects script
+  //       (scripts/projects.json) for someone with no Zuri job or account: practice as finance, a plain-words welcome, his
+  //       video, then the steps. Kept apart on the phone (its own name, answers and progress). Everything else is unchanged.
+  // v2.0 (10 Oct): the TEST SCRIPT. Jerry: testers "don't seem to understand what to do and we need to verify that everything
+  //       has been tested". Each job gets a script (testers/scripts/<job>.json): numbered steps, each "Do this" + "You should see",
+  //       answered ✅ / ❌ / 🤷 (❌ and 🤷 ask what happened, with an optional screenshot). Sessions with a gentle timer, finish-by
+  //       date, coins, and a report. The board (?board) gains the step × tester grid, rushing flags, nudges, rewards and Mark paid.
+  //       Answers go to script_answers (supabase/24_test_scripts.sql); until that SQL is run, answers wait on the phone and
+  //       the ❌/🤷 notes still reach the board through tester_log, so nothing old breaks.
+  // v1.8 (7 Oct deep check): #16 the board and the plan editor need a partner signed in to the training copy;
+  //       #33 "Open practice as Call center" (was "as Call") and no picker steps — the link already picks the job.
+  // v1.4: tapping a row no longer ticks it (Veronica tapped “▶ How to test” to play it and it ticked instead).
+  //       The box ticks; the words open that step; video rows get their own ▶ Play button.
+  let pick = null;
+  const C = window.ZURI_CONFIG.training;                                   // the Testers' List always talks to the training copy
+  const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: false } });
+  // v2.0: same address as before on the live site; a local copy (tests, previews) links to its own practice.
+  const APP = new URL('../', location.href).href; /* PREVIEW copy: always its own app */
+  const FS = 'https://jerrywins1.github.io/daraja-apps/feedback-studio/?app=';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const get = (k, d) => { try { const v = localStorage.getItem('zt_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem('zt_' + k, JSON.stringify(v)); } catch (e) {} };
+  let toastT; const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3000); };
+  const $ = (s, r = document) => r.querySelector(s); const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const ROLES = { field: '🛠️ Field tech', callcenter: '📞 Call center', finance: '💰 Finance (office)', admin: '⭐ Partner / manager' };
+  const SHORT = { field: 'a field tech', callcenter: 'the call center', finance: 'finance', admin: 'a partner' }; // 7 Oct deep check #33
+  // Everyone testing Zuri, with the job they actually do. Tapping a name beats typing it: the log once
+  // held "Kevin ngugi" and "kevin ngugi" as two people. Dickson (field) and Kelvin (finance) are real
+  // Zuri staff — they are also the characters in the practice videos, which is why those names look
+  // familiar inside the app. Anyone not listed can still type their own name.
+  const SQUAD = [
+    { name: 'Veronicah Kimani', role: 'callcenter' },
+    { name: 'Kevin Ngugi', role: 'finance' },
+    { name: 'Fredrick Nganga', role: 'finance' },
+    { name: 'Brian Maina Kamau', role: 'field' },
+    { name: 'Emmanuel Koki', role: 'admin' },
+    { name: 'Dickson', role: 'field' },
+    { name: 'Kelvin', role: 'finance' },
+  ];
+  const SQUAD_NAMES = SQUAD.map((p) => p.name);
+  // v2.1: a one-script link (?script=projects) — its own "me", practising as finance
+  const QS = new URLSearchParams(location.search);
+  const ONE = {
+    projects: { role: 'finance', label: '📈 Projects tester', title: 'Test 📈 Projects', tag: '📈 Projects', about: 'Projects',
+                video: { name: '📈 Projects', mins: 'about 30 min · 9 short chapters' },
+                intro: `<div class="why">Zuri Fiber sells home internet in Maai Mahiu. Before the partners bring internet to a <b>new town</b>, Zuri helps them think it through, in three steps:</div><ol><li><b>Plan:</b> what it costs to start (cable, equipment, a shop), what it costs every month, and how many people will pay.</li><li><b>Decide:</b> two partners agree, and the plan is kept as the yardstick.</li><li><b>Track:</b> every month, the real numbers are compared with the plan — on track, behind or ahead.</li></ol><div class="why" style="margin-top:6px"><b>Two words you will see:</b><br>• <b>Break-even</b> — the first month when the money coming in is more than the money going out that month.<br>• <b>Payback</b> — the month when all the money you spent to start has come back to you.</div><div class="why" style="margin-top:6px">Everything is <b>pretend</b> and stays on your phone. The numbers are examples. You cannot break anything — if something is confusing, that is exactly what we want to hear.</div>` },
+    day: { role: 'callcenter', label: '🏢 A whole business day', title: 'Test a whole business day', tag: '🏢 A business day', about: 'the business day',
+           // tapping a name beats typing it: the log already held "Kevin ngugi" and "kevin ngugi" as two people
+           squad: SQUAD_NAMES,
+           video: null,
+           intro: `<div class="why">This is the <b>team's</b> day, and <b>nobody is stuck in one job</b>. You will be the call centre, then the technician, then finance, then the partner — all on your own phone — or your laptop, which works just as well. On a laptop the tabs sit down the <b>left-hand side</b> instead of along the bottom; everything else is the same. The script tells you when to change; you do it on the <b>Me</b> page with <b>🔄 Try another job</b>.</div><div class="why" style="margin-top:6px"><b>Emmanuel leads it</b> — he says where to start and he decides which problems are real.</div><div class="why" style="margin-top:6px">You follow <b>one customer</b>, Grace Mwende, from her phone call to the books:</div><ol><li><b>She buys</b> — the call, her details, the work order.</li><li><b>The tech goes</b> — the pin, the parts, the router, her first payment.</li><li><b>The money</b> — her 2,500 reaching the books, bills, the pay run, VAT.</li><li><b>It breaks</b> — she rings again two weeks later.</li></ol><div class="why" style="margin-top:6px">Start where the session says, then keep going. Two pairs of eyes on a screen beats one, so going past your own part is a good thing, not a waste.</div><div class="why" style="margin-top:6px">Everything is <b>pretend</b> and stays on your phone, and you need <b>no account</b> for any of it. You cannot break anything. <b>What we want is the things that do not work</b> — say so at the step where it happened, and Emmanuel will rule on it.</div>` },
+    areas: { role: 'admin', label: '🅰️🅱️ Zuri A, Zuri B and Corporate', title: 'Test the three areas', tag: '🅰️🅱️ Three areas', about: 'Zuri A, Zuri B and Corporate',
+             squad: SQUAD_NAMES,
+             video: null,
+             intro: `<div class="why">Zuri Fiber is going to run as <b>three positions</b>: <b>Zuri A</b> and <b>Zuri B</b> are the two working areas, and <b>Corporate</b> is the head office that sees both and pays the bills. You will be each of them in turn, on your own phone — switch with 🔄 Try another job on the Me page, and the script tells you when.</div><div class="why" style="margin-top:6px">The big question is: <b>can Zuri A see Zuri B's numbers?</b> It should <b>not</b>. A should only ever see A. Corporate should see both added together.</div><div class="why" style="margin-top:6px">Everything is <b>pretend</b> and stays on your phone. <b>What we want is the things that do not work</b> — say so at the step where it happened.</div>` } };
+  const SCRIPT_ONLY = ONE[QS.get('script')] ? QS.get('script') : null;
+  const MEKEY = SCRIPT_ONLY ? 'me_' + SCRIPT_ONLY : 'me';
+  let me = get(MEKEY, null);                                               // { name, role, device } (+ script)
+  if (SCRIPT_ONLY) {
+    const n = (QS.get('n') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (n && (!me || me.name !== n)) { me = { name: n, role: ONE[SCRIPT_ONLY].role, script: SCRIPT_ONLY }; set(MEKEY, me); }
+    if (me) { me.role = ONE[SCRIPT_ONLY].role; me.script = SCRIPT_ONLY; }
+  }
+  // v2.16 (1 Nov): a personal link — ?n=Veronicah%20Kimani&role=field — says who you are AND which job's
+  // script you run. Monday's plan is then one tap per person in the WhatsApp group, instead of Jerry filling
+  // in the focus form seven times. Each of the four role scripts keeps its own progress (sx_field,
+  // sx_callcenter, …), so moving somebody onto a new script never loses what they already did on the old one.
+  if (!SCRIPT_ONLY) {
+    const n = (QS.get('n') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    const rq = (QS.get('role') || '').trim().toLowerCase();
+    const r = ROLES[rq] ? rq : null;
+    if (n && r) { if (!me || me.name !== n || me.role !== r) { me = { name: n, role: r }; set(MEKEY, me); } }
+    else if (n) { const sq = SQUAD.find((x) => x.name === n); if (sq && (!me || me.name !== n)) { me = { name: n, role: sq.role }; set(MEKEY, me); } }
+    else if (r && me && me.role !== r) { me = { name: me.name, role: r }; set(MEKEY, me); }
+  }
+  const SID = () => (me && me.script) || (me && me.role);                // which script file / progress this phone runs
+  const WHO = () => (me && me.script ? ONE[me.script].label : ROLES[me.role]);
+  // v1.5 (6 Oct): every practice link carries the invite code, so a link that opens in another browser
+  // (WhatsApp's own browser → Chrome, phone → computer) doesn't stop at the code screen (Emmanuel: "trouble logging in").
+  const CODE = () => { try { return (window.ZG && ZG.code()) || ''; } catch (e) { return ''; } };
+  const withCode = (q) => (CODE() ? q + '&code=' + encodeURIComponent(CODE()) : q);
+  const practice = (role, play) => APP + withCode('?practice&role=' + role + (play ? '&play=' + play : '')) + '#learn';
+  const fsLink = (role) => FS + encodeURIComponent(APP + withCode('?practice&role=' + role));
+
+  // ---------- the steps, in order, for one job ----------
+  function stepsFor(role) {
+    const vid = (id, title, mins, why, vrole) => ({ id: 'v-' + id, sec: 'Watch', t: '▶ ' + title + ' (' + mins + ' min)', why, how: ['Tap the link — practice opens and the video starts by itself (sound on).', 'After it ends, a “Your turn” list appears: do it, then come back here and tap Done.'], links: [['▶ Play it', practice(vrole || role, id)]] });
+    const S = [
+      vid('howtest', 'How to test Zuri', 2, 'What we need from you, and the three ways to tell us.'),
+      vid('tour', 'What Zuri is — the whole system', 5, 'Who it is for, and one job followed from the call to the fix.', 'admin'),
+      vid('day-1', 'A day in the life (5 chapters)', 17, 'One working day through Kelvin, Mary, Peter and the partners. It switches person by itself; just watch.', 'finance'),
+      { id: 's-install', sec: 'Get ready', t: '📱 Put Zuri on your phone', why: 'Opened from an icon, Zuri works like an app, even with weak signal.', how: ['Open the practice link below in Chrome.', 'Tap ⋮ (top right) → Add to Home screen → Add.', 'From now on, open Zuri from the icon.'], links: [['🎓 Open practice', APP + withCode('?practice')]] },
+      // 7 Oct deep check #33: the link already carries the job, so practice opens as you — no picker to tap.
+      { id: 's-pick', sec: 'Get ready', t: '🙂 Open practice as your job', why: 'Practice is pretend customers and pretend money, on your phone only. Nothing you do is real.', how: ['Tap the button below. Practice opens as ' + SHORT[role] + ' straight away.', 'Look around for a minute, then come back here.'], links: [['🎓 Open practice as ' + SHORT[role], practice(role)]] },
+    ];
+    const mine = { field: ['start', 'tasks', 'field-jobs', 'field-extras'], callcenter: ['start', 'tasks', 'cc-followups', 'cc-newjob', 'customers'], finance: ['start', 'tasks', 'fin-daily', 'fin-bills', 'fin-statements'], admin: ['start', 'tasks', 'partners', 'admin', 'fin-daily', 'fin-bills'] }[role];
+    const NAMES = { start: ['Welcome to Zuri', 2, null], tasks: ['Your task list', 2, 'field'], 'field-jobs': ['Doing a job, start to finish', 3, 'field'], 'field-extras': ['Photos, parts, map pins, new jobs', 3, 'field'], 'cc-followups': ['Payment follow-up calls', 3, 'callcenter'], 'cc-newjob': ['A customer calls with a problem', 2, 'callcenter'], customers: ['Finding a customer', 2, 'callcenter'], 'fin-daily': ['Daily money: count, record, check', 3, 'finance'], 'fin-bills': ['Paying the monthly bills', 2, 'finance'], 'fin-statements': ['Bank & M-Pesa statements', 3, 'finance'], partners: ['Running the company from Home', 3, 'admin'], admin: ['Adding a new staff member', 2, 'admin'] };
+    mine.forEach((id) => { const [t, m, r] = NAMES[id]; S.push(vid(id, t, m, 'The video for your job. Watch, then do the Your-turn list.', r || role)); });
+    // the checklist lines for this job, from the same list the app uses
+    const groups = (window.ZURI_CHECKLIST || []).filter((g) => g.roles.includes(role === 'finance' ? 'internal' : role) && (!g.dept || role === 'finance' || role === 'admin'));
+    groups.forEach((g) => g.items.forEach((i) => S.push({ id: 'c-' + i.id, sec: 'Try it yourself', t: '🧪 ' + i.t, why: g.label + '. Do it in practice, then tick it. If anything was confusing, slow or wrong, write it in the box below.', how: [i.how], links: [['🎓 Open practice', practice(role)]].concat(i.lesson ? [['▶ Show me', practice(role === 'finance' && /fin|partners|admin/.test(i.lesson) ? (/partners|admin/.test(i.lesson) ? 'admin' : 'finance') : role, i.lesson)]] : []) })));
+    S.push(
+      { id: 's-signup', sec: 'Join the training copy', t: '🟠 Make your account on the TRAINING copy', why: 'Training is a real shared system on pretend data: what you do, your teammates see. This is where you work like a real day.', how: ['Open the training link. Tap Create my account.', 'Your name, your phone number, your email, a password. Tap Create account.', 'Open the email we send and tap the link.'], links: [['🟠 Open the training copy', APP + withCode('?training')]] },
+      { id: 's-tell', sec: 'Join the training copy', t: '🙋 Tell Jerry “signed up”', why: 'A partner switches your account on and gives you your job. Until then the app says “Almost there”.', how: ['WhatsApp Jerry: “signed up”.', 'When he says done, open the training copy and sign in.'], links: [] },
+      { id: 's-realday', sec: 'Join the training copy', t: '📅 Do one real day on the training copy', why: 'Jobs, calls, counts and payments — the way you would on a real day. Your teammates will see them.', how: ['Do your normal work in the training copy for one day.', 'Note anything that slowed you down.'], links: [['🟠 Open the training copy', APP + withCode('?training')]] },
+      { id: 's-fs', sec: 'Tell us', t: '🎙 Talk through one session in Feedback Studio', why: 'Talking while you use it is the best report there is. Point at anything wrong.', how: ['Open the link: Zuri on top, the red button underneath.', 'Press the red button and say what you think as you tap around. 👆 Point, then tap the thing that is wrong.', '✅ I\'m done → 📨 Send to Claude → send it to Jerry.'], links: [['🎙 Open Zuri in Feedback Studio', fsLink(role)]] },
+      { id: 's-three', sec: 'Tell us', t: '✍️ Write the three most confusing things', why: 'Even three words each helps. Write them in the box below and tap Send to Claude.', how: ['What confused you most?', 'What was slow?', 'What would you change first?'], links: [] },
+    );
+    return S;
+  }
+
+  // ---------- saving: on the phone, and up to the training copy ----------
+  const device = get('device', null) || (() => { const d = 'd' + Math.random().toString(36).slice(2, 10); set('device', d); return d; })();
+  let state = get('state', {});                                             // stepId → 'done' | 'skip'
+  async function log(kind, step, note) {
+    if (!me) return;
+    const row = { tester: me.name, role: me.role, device, step, kind, note: note || null, version: VERSION };
+    try { const { error } = await sb.from('tester_log').insert(row); if (error) throw error; return true; }
+    catch (e) { const q = get('queue', []); q.push(row); set('queue', q); return false; }
+  }
+  async function flush() { const q = get('queue', []); if (!q.length) return; const { error } = await sb.from('tester_log').insert(q); if (!error) set('queue', []); }
+  window.addEventListener('online', flush);
+
+  // ---------- the plan: what the partners asked this tester to test ----------
+  let plan = null;                                                        // { steps: [...ids] | [], focus }
+  async function loadPlan() {
+    try {
+      const { data } = await sb.from('tester_plan').select('*').order('at', { ascending: false }).limit(200);
+      const rows = data || [];
+      plan = rows.find((r) => r.tester.trim().toLowerCase() === me.name.trim().toLowerCase())
+          || rows.find((r) => r.tester === '*' && (!r.role || r.role === me.role)) || null;
+      set('plan', plan);
+    } catch (e) { plan = get('plan', null); }
+  }
+  // ---------- the notice board ----------
+  // A message to the testers that does not need a new build. It lives on the repo's "notices" branch, so it can be
+  // written and reach them in minutes, and nothing on main changes. Plain text only — it is escaped before it is shown.
+  const NOTICE_URL = 'https://raw.githubusercontent.com/JerryWins1/zuri-system/notices/notices.json';
+  let notices = [];
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  async function loadNotices() {
+    try {
+      const r = await fetch(NOTICE_URL + '?t=' + Math.floor(Date.now() / 300000), { cache: 'no-store' });   // GitHub caches it ~5 min anyway
+      if (!r.ok) throw new Error('notices ' + r.status);
+      const j = await r.json(), today = dayStr();
+      notices = (j.notices || []).filter((n) => n && n.id && n.text && (!n.until || n.until >= today));
+      set('notices', notices);
+    } catch (e) { notices = get('notices', []); }                                                          // no signal: show what this phone already had
+  }
+  function noticeCard() {
+    const seen = get('notices_seen', []);
+    const live = notices.filter((n) => seen.indexOf(n.id) < 0);
+    if (!live.length) return '';
+    return live.map((n) => `<div class="card" style="border-left:4px solid var(--brand)">
+      <b>📣 ${esc(n.title || 'A note from the team')}</b>
+      <div style="color:var(--soft);white-space:pre-wrap;margin:6px 0 10px">${esc(n.text)}</div>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <button class="btn sec small" data-seen="${esc(n.id)}">Got it</button>
+        <span style="font-size:12.5px;color:var(--faint)">${esc(n.from || 'Jerry')}</span></div></div>`).join('');
+  }
+  function wireNotices() {
+    $$('[data-seen]').forEach((b) => (b.onclick = () => {
+      const seen = get('notices_seen', []); seen.push(b.dataset.seen); set('notices_seen', seen.slice(-40));
+      const c = b.closest('.card'); if (c) c.remove();
+    }));
+  }
+
+  // whoever set the plan — a partner's first name, so an instruction from Emmanuel does not arrive under Jerry's name
+  function planBy() {
+    const w = (plan && plan.by_who || 'Jerry').trim();
+    return w.split(/\s+/)[0] || 'Jerry';
+  }
+  function planned(steps) {
+    if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) return steps;
+    return steps.filter((s) => plan.steps.includes(s.id));
+  }
+
+  // ======================================================================================================
+  // ---------- v2.0 · the TEST SCRIPT: numbered steps, Do this / You should see, ✅ ❌ 🤷 ----------
+  // ======================================================================================================
+  const SX = { script: null, role: null, loaded: false, reward: { kes_per_script: 500, kes_per_problem: 50, weekly_cap: 1500 }, confirmed: [], serverOk: null };
+  const REWARD_DEFAULT = { kes_per_script: 500, kes_per_problem: 50, weekly_cap: 1500 };
+  const FINISH_DAYS = 7, RUSH_SECS = 6;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const ymdL = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  // {dmy} {day} {tomorrow} in a step become today's real values, so the example M-Pesa message and pay day always fit.
+  const tokens = (s) => { const d = new Date(), t = new Date(Date.now() + 864e5); return String(s || '').replace(/\{dmy\}/g, pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2)).replace(/\{day\}/g, String(d.getDate())).replace(/\{today\}/g, ymdL(d)).replace(/\{tomorrow\}/g, ymdL(t)); };
+  const fmtDay = (t) => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const fmtWhen = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const mmss = (s) => Math.floor(s / 60) + ':' + pad2(Math.floor(s % 60));
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  const ANS = { ok: ['✅', 'It worked'], fail: ['❌', "It didn't"], unsure: ['🤷', 'Not sure'] };
+  // 🙋 v2.23 (4 Nov): a step marked "only" belongs to one person. Session 8 of the business day is Emmanuel's —
+  // it says "EMMANUEL ONLY — everyone else, you are finished, skip to the end" — but there was no way to skip, and
+  // only the FIRST of its five steps even said so. Brian walked the whole day script this evening and marked all
+  // five failed, writing "The admin needs to activate my account" on each. Five failures that were not Zuri's and
+  // not his. Every tester who is not Emmanuel would have done the same. Now those steps are not shown to anyone
+  // else and do not count towards their total, so the script simply ends where it ends for them.
+  const onlyMine = (st) => { if (!st || !st.only) return true;
+    const n = String((me && me.name) || '').trim().toLowerCase(); if (!n) return false;
+    const o = String(st.only).trim().toLowerCase();
+    return n === o || n.split(/\s+/)[0] === o.split(/\s+/)[0]; };
+  // The steps that count: pending sessions (e.g. Receipts, until it is switched on) are left out everywhere.
+  const liveSessions = (sc) => (sc ? sc.sessions.filter((s) => !s.pending)
+    .map((s) => ({ ...s, steps: (s.steps || []).filter(onlyMine) })).filter((s) => s.steps.length) : []);
+  const liveSteps = (sc) => liveSessions(sc).flatMap((s) => s.steps.map((st) => ({ ...st, sid: s.id })));
+  const coinValue = (sc, rw) => { const n = liveSteps(sc).length + 10; return n ? Math.round((rw || SX.reward).kes_per_script / n) : 0; };
+  const isMissing = (err) => !!err && (err.code === 'PGRST205' || err.code === '42P01' || /does not exist|could not find the table|schema cache/i.test(err.message || ''));
+
+  async function loadScript(role) {
+    const key = 'sx_script_' + role;
+    try {
+      const r = await fetch('scripts/' + role + '.json?v=' + encodeURIComponent(VERSION.split(' ')[0]), { cache: 'no-cache' });
+      if (!r.ok) throw new Error('script ' + r.status);
+      const sc = await r.json();
+      if (!sc || !Array.isArray(sc.sessions)) throw new Error('bad script');
+      set(key, sc); return sc;
+    } catch (e) { return get(key, null); }                                  // offline: the copy this phone saw last time
+  }
+  // One phone, one job: everything about this tester's run of the script.
+  const sxKey = () => 'sx_' + SID();
+  const sxState = () => get(sxKey(), { answers: {}, cur: null, sessSecs: {}, first: null, last: null, reported: null });
+  const sxSave = (st) => set(sxKey(), st);
+
+  async function loadRewards() {
+    try {
+      const { data, error } = await sb.from('test_reward_settings').select('*').order('at', { ascending: false }).limit(1);
+      if (error) throw error;
+      if (data && data[0]) SX.reward = { kes_per_script: data[0].kes_per_script, kes_per_problem: data[0].kes_per_problem, weekly_cap: data[0].weekly_cap };
+      set('sx_reward', SX.reward);
+    } catch (e) { SX.reward = get('sx_reward', REWARD_DEFAULT); }
+    try {
+      const { data, error } = await sb.from('test_confirmed').select('*').order('at', { ascending: false }).limit(1000);
+      if (error) throw error;
+      const latest = {};
+      (data || []).filter((r) => r.tester.trim().toLowerCase() === me.name.trim().toLowerCase() && r.role === me.role).forEach((r) => { if (!latest[r.step]) latest[r.step] = r; });
+      SX.confirmed = Object.values(latest).filter((r) => r.status === 'confirmed').map((r) => r.step);
+      set('sx_confirmed', SX.confirmed);
+    } catch (e) { SX.confirmed = get('sx_confirmed', []); }
+  }
+  function myCoins(st) {
+    const live = liveSteps(SX.script);
+    const answered = live.filter((s) => st.answers[s.id]).length;
+    const confirmed = SX.confirmed.filter((id) => st.answers[id] && ['fail', 'unsure'].includes(st.answers[id].a)).length;
+    const coins = answered + 5 * confirmed + (st.reported ? 10 : 0);
+    const kes = st.reported ? SX.reward.kes_per_script + confirmed * SX.reward.kes_per_problem : Math.round(answered * coinValue(SX.script)) + confirmed * SX.reward.kes_per_problem;
+    return { coins, kes, answered, total: live.length, confirmed };
+  }
+  const finishBy = (st) => (st.first ? new Date(new Date(st.first).getTime() + FINISH_DAYS * 864e5) : null);
+
+  // ---------- sending answers: on the phone first, then up to the training copy ----------
+  async function sxFlush() {
+    const q = get('sxq', []); if (!q.length || !navigator.onLine) return;
+    const keep = [];
+    for (const row of q) {
+      try {
+        const { error } = await sb.from('script_answers').insert(row);
+        if (error && !/duplicate|23505/i.test(error.message + (error.code || ''))) { if (isMissing(error)) SX.serverOk = false; throw error; }
+        SX.serverOk = true;
+      } catch (e) { keep.push(row); }
+    }
+    try { set('sxq', keep.slice(-400)); } catch (e) {}
+  }
+  function sxQueue(row) {
+    const q = get('sxq', []); q.push(row);
+    try { localStorage.setItem('zt_sxq', JSON.stringify(q.slice(-400))); }
+    catch (e) { row.shot = null; row.note = (row.note || '') + ' (screenshot too big to keep on this phone)'; try { localStorage.setItem('zt_sxq', JSON.stringify(q.slice(-400))); } catch (e2) {} }
+    sxFlush();
+  }
+  window.addEventListener('online', sxFlush);
+
+  // A photo from the phone's library, made small enough to send on weak signal (max 900 px, JPEG).
+  function shrink(file) {
+    return new Promise((ok) => {
+      const fr = new FileReader();
+      fr.onload = () => { const img = new Image(); img.onload = () => {
+        const k = Math.min(1, 900 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let q = 0.6, u = c.toDataURL('image/jpeg', q); while (u.length > 380000 && q > 0.2) { q -= 0.15; u = c.toDataURL('image/jpeg', q); } ok(u);
+      }; img.onerror = () => ok(null); img.src = fr.result; };
+      fr.onerror = () => ok(null); fr.readAsDataURL(file);
+    });
+  }
+
+  // ---------- the session timer: counts only while the script is on screen ----------
+  let tick = null, tickFrom = 0, tickSid = null;
+  function timerStop() {
+    if (tickSid && tickFrom) { const st = sxState(); st.sessSecs[tickSid] = (st.sessSecs[tickSid] || 0) + (Date.now() - tickFrom) / 1000; sxSave(st); }
+    clearInterval(tick); tick = null; tickFrom = 0; tickSid = null;
+  }
+  function timerStart(sid, target) {
+    timerStop(); tickSid = sid; tickFrom = Date.now(); SX.target = target;
+    const paint = () => { const el = $('#sx-timer'); if (!el) return; const st = sxState(); const s = (st.sessSecs[sid] || 0) + (Date.now() - tickFrom) / 1000;
+      el.textContent = '⏱ ' + mmss(s) + ' of ~' + target + ' min'; el.classList.toggle('over', s > target * 60);
+      el.title = s > target * 60 ? 'Over the guide time — no rush, finish carefully.' : 'A guide, not a limit.'; };
+    paint(); tick = setInterval(() => { if (document.hidden) return; paint(); }, 1000);
+  }
+  // Phone locked or another tab (practice) in front: the clock pauses, and carries on when the tester comes back.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tickSid) { SX.paused = [tickSid, SX.target]; timerStop(); } } else if (SX.paused) { const [sid, tg] = SX.paused; SX.paused = null; if ($('#sx-timer')) timerStart(sid, tg); } });
+  const sessSecsNow = (sid) => { const st = sxState(); return Math.round((st.sessSecs[sid] || 0) + (tickSid === sid && tickFrom ? (Date.now() - tickFrom) / 1000 : 0)); };
+
+  // ---------- the script on the main list: one card at the top ----------
+  function sxCard() {
+    if (!SX.script) return '';
+    const st = sxState(); const c = myCoins(st); const live = liveSteps(SX.script);
+    const fb = finishBy(st); const late = fb && !st.reported && Date.now() > fb.getTime();
+    const next = live.find((s) => !st.answers[s.id]);
+    const sess = next ? liveSessions(SX.script).findIndex((s) => s.id === next.sid) : -1;
+    return `<div class="sx" id="sx-card"><div class="lbl"><span>📝 Your test script</span><span>${c.answered} / ${c.total}</span></div>
+      <h2 style="margin-bottom:6px">${st.reported ? 'Finished and sent — asante sana!' : c.answered ? 'Carry on where you stopped' : 'Test Zuri step by step'}</h2>
+      <div style="color:var(--soft);font-size:14.5px;margin-bottom:8px">${st.reported ? 'Your report reached Jerry.' : next ? `Next: session ${sess + 1} of ${liveSessions(SX.script).length}, step ${live.filter((s) => s.sid === next.sid).indexOf(next) + 1} — about ${liveSessions(SX.script)[sess].mins} minutes a session.` : 'Every step answered — send your report.'}</div>
+      <div class="chips"><span class="chip coin">🪙 ${c.coins} coins ≈ KES ${c.kes.toLocaleString('en-GB')}</span>${fb ? `<span class="chip ${late ? 'late' : ''}">${late ? '⏰ Overdue — was due ' : '📅 Finish by '}${fmtDay(fb)}</span>` : `<span class="chip">📅 ${FINISH_DAYS} days from your first step</span>`}</div>
+      <div class="bar"><i style="width:${Math.round((c.answered / Math.max(1, c.total)) * 100)}%"></i></div>
+      <button class="big" id="sx-go">${st.reported ? '📝 See my answers' : c.answered ? '▶ Continue my test script' : '▶ Start my test script'}</button>
+      <p style="font-size:12.5px;color:var(--faint);margin:8px 0 0">Finish it and send the report: KES ${SX.reward.kes_per_script.toLocaleString('en-GB')}. Each real problem you find: +KES ${SX.reward.kes_per_problem}.</p></div>`;
+  }
+
+  // ---------- the player: one step at a time ----------
+  let sxPick = null;                                                       // a step the tester went back to
+  function sxOrder() { return liveSteps(SX.script); }
+  function sxCurrent(st) {
+    const all = sxOrder();
+    if (sxPick && all.some((s) => s.id === sxPick)) return all.find((s) => s.id === sxPick);
+    return all.find((s) => !st.answers[s.id]) || null;
+  }
+  const canOpen = (st, id) => { const all = sxOrder(); const i = all.findIndex((s) => s.id === id); const firstOpen = all.findIndex((s) => !st.answers[s.id]); return i >= 0 && (firstOpen < 0 || i <= firstOpen); };
+
+  function sxPlay() {
+    set('view', 'script');
+    const st = sxState(); const all = sxOrder(); const cur = sxCurrent(st);
+    $('#prog').hidden = false; $('#prog').textContent = `${all.filter((s) => st.answers[s.id]).length} / ${all.length}`;
+    $('#sub').textContent = `${me.name} · ${WHO()} · test script`;
+    if (!cur) { timerStop(); return sxFinish(); }
+    const sessions = liveSessions(SX.script); const sess = sessions.find((s) => s.id === cur.sid); const si = sessions.indexOf(sess);
+    const inSess = sess.steps; const k = inSess.findIndex((s) => s.id === cur.id);
+    // A new session starts with a short intro screen (once).
+    const seen = get('sx_intro_' + SID(), {});
+    if (k === 0 && !st.answers[cur.id] && !seen[sess.id]) return sxSessionIntro(sess, si, sessions.length);
+    const a = st.answers[cur.id]; const c = myCoins(st);
+    const fb = finishBy(st); const late = fb && Date.now() > fb.getTime();
+    // A step usually opens the practice app at a screen (#jobs). Session 8 is Emmanuel's and sends him
+    // to the testers' BOARD instead, which is a different page altogether — so a link starting http is
+    // taken as it stands. Without this, d8 pointed at the practice home and nobody could find the board;
+    // Veronicah and Emmanuel each lost time to it on 30 Oct.
+    // 🔄 v2.74 (7 Nov): a session may be meant for a DIFFERENT job from the tester's own, and then
+    // its practice link has to open in THAT job. The business day walks one customer through four
+    // pairs of eyes — call centre, tech, finance, partner — and says so at the top of each session.
+    // But 🔄 Try another job only logs you out inside the practice app; it never reaches this page.
+    // So every step's button kept rebuilding the link with the tester's pinned role and dropped them
+    // straight back where they started. Emmanuel was told at d3-01 to become the field tech, did it,
+    // tapped Open practice on d3-02 and was Mary Wanjiku on the call centre again — where #jobs lists
+    // all 14 of today's jobs and nothing is "assigned to you", so Grace's install job was not findable.
+    // Five of his eight failures on 7 Nov hang off that one step, and he hit the same wall on 30 Oct.
+    const role = sess.role || me.role;
+    const link = /^https?:/.test(cur.link || '') ? cur.link
+      : cur.link ? APP + withCode('?practice&role=' + role) + cur.link
+      : APP + withCode('?practice&role=' + role);
+    const idx = all.findIndex((s) => s.id === cur.id);
+    $('#main').innerHTML = `
+      <div class="chips"><span class="chip timer" id="sx-timer">⏱</span><span class="chip coin" id="sx-coins">🪙 ${c.coins} ≈ KES ${c.kes.toLocaleString('en-GB')}</span>${fb ? `<span class="chip ${late ? 'late' : ''}">${late ? '⏰ Overdue' : '📅 by ' + fmtDay(fb)}</span>` : ''}</div>
+      <div class="sx"><div class="lbl"><span>Session ${si + 1} of ${sessions.length} · ${esc(sess.title)}</span><span>Step ${k + 1} of ${inSess.length}</span></div>
+        <a class="open" id="sx-open" href="${esc(link)}" target="_blank" rel="noopener">${/^https?:/.test(cur.link || '') ? '📊 Open the board' : '🎓 Open practice at this screen'}</a>
+        <div class="part do"><b class="h">1 · Do this</b><p>${esc(tokens(cur.do))}</p>
+          ${cur.copy ? `<div class="copy"><span id="sx-copytext">${esc(tokens(cur.copy))}</span><button type="button" id="sx-copy">📋 Copy</button></div>` : ''}
+          ${cur.tip ? `<p class="tip">💡 ${esc(tokens(cur.tip))}</p>` : ''}</div>
+        <div class="part see"><b class="h">2 · You should see</b><p>${esc(tokens(cur.see))}</p></div>
+        <b style="display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:12px">3 · Did it work?</b>
+        <div class="ans">${Object.entries(ANS).map(([k2, [ic, t]]) => `<button type="button" class="${k2} ${a && a.a === k2 ? 'on' : ''}" data-a="${k2}" aria-pressed="${!!(a && a.a === k2)}"><span style="font-size:22px;display:block">${ic}</span>${t}</button>`).join('')}</div>
+        <div id="sx-what"></div>
+        <div class="nav2"><button type="button" id="sx-back" ${idx > 0 ? '' : 'disabled'}>← Back</button><button type="button" id="sx-list">☰ My list</button><button type="button" id="sx-next" ${a ? '' : 'disabled'}>Next →</button></div>
+        <div class="dots" aria-label="Steps in this session">${inSess.map((s, i) => { const aa = st.answers[s.id]; const open = canOpen(st, s.id); return `<button type="button" data-step="${s.id}" class="${aa ? aa.a : ''} ${s.id === cur.id ? 'cur' : ''}" ${open ? '' : 'disabled'} aria-label="Step ${i + 1}${aa ? ': ' + ANS[aa.a][1] : open ? '' : ' (locked)'}">${i + 1}</button>`; }).join('')}</div>
+      </div>
+      <div class="tell say"><b class="sayh">💬 Say something — about anything</b>
+        <div class="hint">You do not have to wait for something to break. Ideas, questions, what is missing, "this feels wrong to me" — all of it is useful, and all of it counts. Goes to Jerry, Emmanuel and Claude with your name on it.</div>
+        <textarea id="sx-say" aria-label="Say something" placeholder="e.g. nothing here checks whether this customer already exists"></textarea>
+        <div class="row"><button type="button" id="sx-saybtn">Send</button><span class="hint" style="margin:0">You can send as many as you like.</span></div></div>
+      <p class="foot">Zuri Testers' List ${VERSION} · script ${esc(SX.script.version || '')}${SX.serverOk === false ? ' · answers wait on this phone until the board is switched on' : ''}</p>`;
+    timerStart(sess.id, sess.mins || 20);
+    const cp = $('#sx-copy'); if (cp) cp.onclick = () => { const t = $('#sx-copytext').textContent; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied — paste it in Zuri.'), () => { const r = document.createRange(); r.selectNodeContents($('#sx-copytext')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Selected — tap Copy on your phone.'); }); };
+    $$('.ans button').forEach((b) => (b.onclick = () => (b.dataset.a === 'ok' ? sxAnswer(cur, 'ok', a && a.a === 'ok' ? a.note : '', null) : sxWhat(cur, b.dataset.a, a))));
+    if (a && a.a !== 'ok' && sxPick === cur.id) sxWhat(cur, a.a, a, true);
+    $('#sx-back').onclick = () => { if (idx > 0) { sxPick = all[idx - 1].id; sxPlay(); window.scrollTo(0, 0); } };
+    $('#sx-next').onclick = () => { if (!a) return; const nx = all[idx + 1]; sxPick = nx && st.answers[nx.id] ? nx.id : null; sxPlay(); window.scrollTo(0, 0); };
+    $('#sx-list').onclick = () => { timerStop(); set('view', 'list'); sxPick = null; render(); window.scrollTo(0, 0); };
+    $$('.dots button[data-step]').forEach((b) => (b.onclick = () => { if (b.disabled) return; sxPick = st.answers[b.dataset.step] ? b.dataset.step : null; sxPlay(); }));
+    // 💬 anyone, any time — not only when a step fails. Prefix 'say:' so the board can tell a
+    // remark apart from a step that went wrong ('sx:') or the app reporting itself ('auto:').
+    $('#sx-saybtn').onclick = async () => {
+      // Same race as the three older 'Tell Jerry' boxes, all fixed together.
+      // Hold on to the boxes BEFORE sending. Sending takes a moment, and in that moment the tester
+      // may have moved to the next step, which redraws this whole panel — looking the box up again
+      // afterwards then finds nothing and the page throws. Emmanuel hit exactly that on 30 Oct at
+      // 09:34 ("Cannot set properties of null (setting 'value')").
+      const box = $('#sx-say'), btn = $('#sx-saybtn');
+      if (!box || !btn) return;
+      const t = box.value.trim(); if (!t) return toast('Write something first.');
+      btn.disabled = true;
+      const ok = await log('note', ('say:' + cur.id).slice(0, 60), t.slice(0, 1000));
+      if (btn.isConnected) btn.disabled = false;
+      if (box.isConnected) box.value = '';
+      toast(ok ? 'Sent — asante!' : 'Saved on this phone — sends when you have signal.');
+    };
+  }
+
+  function sxSessionIntro(sess, si, n) {
+    timerStop();
+    $('#main').innerHTML = `<div class="now"><div class="lbl"><span>Session ${si + 1} of ${n}</span><span>about ${sess.mins} minutes</span></div>
+      <h2>${esc(sess.title)}</h2><div class="why">${esc(sess.intro || '')}</div>
+      <ol><li>Each step says what to <b>do</b> in practice, and what you <b>should see</b>.</li><li>Tap 🎓 <b>Open practice at this screen</b> — it opens in a new tab. Come back here to answer.</li><li>Answer every step: ✅ It worked, ❌ It didn't, or 🤷 Not sure. Wrong is useful — tell us what happened.</li><li>The timer is a guide, not a limit. Take your time; stop any time — this phone remembers where you are.</li></ol>
+      ${/* 🧭 v2.24 (5 Nov): this used to show only on the FIRST session, so anyone starting at session 3 never saw it.
+            It now carries the line about job numbers drifting, which is the thing that cost Kevin seven of his eight
+            failures on 3 Nov, so it has to be in front of them on every session, not just the one they may never open. */ ''}
+      ${SX.script.who ? `<p style="margin:0 0 10px;color:var(--soft)">🙂 ${esc(SX.script.who)}</p>` : ''}
+      <button class="big" id="sx-start">▶ Start session ${si + 1}</button></div>
+      <div class="nav2"><button type="button" id="sx-list">☰ My list</button></div>`;
+    $('#sx-start').onclick = () => { const s = get('sx_intro_' + SID(), {}); s[sess.id] = Date.now(); set('sx_intro_' + SID(), s); sxPlay(); };
+    $('#sx-list').onclick = () => { set('view', 'list'); render(); };
+  }
+
+  // ❌ / 🤷 → "What happened?" (type, talk with the keyboard's 🎤, or add a screenshot from the photo library)
+  function sxWhat(step, kind, prev, reopen) {
+    $$('.ans button').forEach((b) => { b.classList.toggle('on', b.dataset.a === kind); b.setAttribute('aria-pressed', b.dataset.a === kind); });
+    let shot = prev && prev.a === kind ? prev.shot || null : null;
+    $('#sx-what').innerHTML = `<div class="what"><b>${kind === 'fail' ? '❌ What happened instead?' : '🤷 What are you not sure about?'}</b>
+      <div class="hint">A few words is enough. 🎤 Tip: tap the microphone on your keyboard to talk instead of typing.</div>
+      <textarea id="sx-note" aria-label="What happened?" placeholder="${kind === 'fail' ? 'e.g. I tapped Save and nothing happened' : 'e.g. I could not find the Pay button'}">${esc(prev && prev.a === kind ? prev.note || '' : '')}</textarea>
+      <div id="sx-shotbox">${shot ? `<img src="${esc(shot)}" alt="Your screenshot">` : ''}</div>
+      <div class="row2"><label for="sx-file" style="cursor:pointer">📷 ${shot ? 'Change' : 'Add a'} screenshot</label><input type="file" id="sx-file" accept="image/*" hidden>
+        <button type="button" class="save" id="sx-save">Save my answer</button></div></div>`;
+    $('#sx-file').onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; toast('Adding the screenshot…'); shot = await shrink(f); $('#sx-shotbox').innerHTML = shot ? `<img src="${esc(shot)}" alt="Your screenshot">` : '<span class="hint">That picture could not be read — try another.</span>'; };
+    $('#sx-save').onclick = () => { const n = $('#sx-note').value.trim(); if (!n && !shot && !confirm('Save without saying what happened? A few words helps Jerry fix it.')) return; sxAnswer(step, kind, n, shot); };
+    if (!reopen) setTimeout(() => { const t = $('#sx-note'); if (t) t.focus(); }, 50);
+  }
+
+  function sxAnswer(step, kind, note, shot) {
+    const st = sxState(); const now = Date.now();
+    const prevAt = st.last; const first = !st.answers[step.id];
+    const secs = prevAt ? Math.round((now - prevAt) / 1000) : null;
+    st.answers[step.id] = { a: kind, note: note || '', shot: shot || null, at: new Date(now).toISOString(), secs };
+    if (!st.first) st.first = new Date(now).toISOString();
+    st.last = now; sxSave(st);
+    const sess = liveSessions(SX.script).find((s) => s.steps.some((x) => x.id === step.id));
+    sxQueue({ id: uuid(), tester: me.name, role: me.role, device, script_version: ((me.script ? me.script + '-' : '') + String(SX.script.version || '')).slice(0, 20), session: sess.id, step: step.id, answer: kind,
+      note: note ? note.slice(0, 1000) : null, shot: shot || null, secs: secs == null ? null : Math.min(secs, 864000), session_secs: Math.min(sessSecsNow(sess.id), 864000), client_at: new Date(now).toISOString() });
+    // ❌ and 🤷 notes also go where notes always went, so the old board, Daraja HQ and "read the testers' list" see them today.
+    if (kind !== 'ok') log('note', ('sx:' + step.id).slice(0, 60), (ANS[kind][0] + ' ' + tokens(step.do).slice(0, 120) + ' — ' + (note || '(no words)') + (shot ? ' [screenshot on the board]' : '')).slice(0, 1000));
+    if (first) toast(kind === 'ok' ? '✅ +1 coin' : 'Saved — thank you! +1 coin'); else toast('Answer changed.');
+    sxPick = null; sxPlay(); window.scrollTo(0, 0);
+  }
+
+  // ---------- the rotation: nobody waits to be given the next job ----------
+  // v2.17 (1 Nov): finishing a script was a dead end — "Report sent", and then you waited for a WhatsApp
+  // message before you could do anything else. Now the win screen hands you your next job with one tap.
+  // Each tester walks the same six scripts in a DIFFERENT order, starting where Monday's plan put them, so
+  // every script collects several pairs of eyes and nobody simply repeats somebody else's run. A script you
+  // have already sent a report for is skipped, so the list only ever shrinks. When it is empty you are told
+  // to ask Emmanuel to sign you off, which is what the pay rules turn on.
+  const ROT = ['admin', 'projects', 'field', 'callcenter', 'finance', 'day'];
+  const ROT_LABEL = { admin: '\u2b50 Partner / manager', projects: '\ud83d\udcc8 Projects', field: '\ud83d\udee0\ufe0f Field tech',
+                      callcenter: '\ud83d\udcde Call centre', finance: '\ud83d\udcb0 Finance (office)', day: '\ud83c\udfe2 A whole business day' };
+  const ROT_START = { 'Emmanuel Koki': 0, 'Kevin Ngugi': 1, 'Veronicah Kimani': 2, 'Brian Maina Kamau': 3, 'Fredrick Nganga': 5 };
+  const rotDone = (sc) => { const st = get('sx_' + sc, null); return !!(st && st.reported); };
+  // v2.19 (2 Nov): a phone may hold "Emmanuel" where the roster says "Emmanuel Koki", so match on the
+  // first name too rather than losing the rotation over a spelling.
+  const rotName = (n) => { const t = String(n || '').trim().toLowerCase(); if (!t) return null;
+    const ks = Object.keys(ROT_START);
+    return ks.find((k) => k.toLowerCase() === t) || ks.find((k) => k.toLowerCase().split(' ')[0] === t.split(' ')[0]) || null; };
+  const rotLeft = (name) => { const k = rotName(name); const off = k ? ROT_START[k] : 0;
+    return ROT.map((_, i) => ROT[(off + i) % ROT.length]).filter((sc) => !rotDone(sc)); };
+  const rotLink = (sc, name) => location.pathname + ((sc === 'projects' || sc === 'day')
+    ? withCode('?script=' + sc + '&n=' + encodeURIComponent(name))
+    : withCode('?n=' + encodeURIComponent(name) + '&role=' + sc));
+  // v2.19 (2 Nov): the ROTATION decides today's job now, not the link Jerry sends. On 2 Nov the squad
+  // lost a whole day: Monday's message carrying their five links never went out, so Emmanuel opened the
+  // app, saw the checklist for whatever job his phone last held, and had to ask for a link — by which
+  // time it was evening in Kenya. The page knew his name and knew the rotation. It works it out itself
+  // from here, so a day no longer depends on a message being relayed.
+  // v2.20 (2 Nov, Jerry): show the WHOLE WEEK, not one job at a time. Jerry's call, and he is right —
+  // handing out one script at a time is a drip feed, a drip feed needs a tap, and on 2 Nov the tap was
+  // him: the message carrying their links never went out and five people lost a day waiting. They are
+  // paid 3,000 for the week, not per task, so there is nothing to ration. Anyone who wants to do three
+  // scripts on Tuesday should be able to see them and take them.
+  // The staggered starting points stay as the SUGGESTED order, because that is what puts several pairs
+  // of eyes on each script instead of one — last week's biggest fault only became undeniable because
+  // four people hit it separately. Everyone can see all six and take any of them.
+  function rotCard(name) {
+    const k = rotName(name); const off = k ? ROT_START[k] : 0;
+    const mine = ROT.map((_, i) => ROT[(off + i) % ROT.length]);          // their order, starting where the plan puts them
+    const left = mine.filter((sc) => !rotDone(sc));
+    const nxt = left[0] || null;
+    const rows = mine.map((sc) => {
+      const done = rotDone(sc), here = sc === SID() && !done;
+      const mark = done ? '\u2705' : here ? '\u25b6' : '\u25cb';
+      const label = esc(ROT_LABEL[sc]) + (done ? ' \u2014 sent' : here ? ' \u2014 you are on this' : '');
+      return done
+        ? `<div style="padding:6px 0;color:var(--soft)">${mark} ${label}</div>`
+        : `<a href="${esc(rotLink(sc, name))}" data-week="${esc(sc)}" style="display:block;padding:6px 0;text-decoration:none;color:inherit;font-weight:${here ? '800' : '600'}">${mark} ${label}</a>`;
+    }).join('');
+    const head = !left.length
+      ? '\ud83c\udfc1 That is the whole list \u2014 all six.'
+      : `Your week: ${mine.length - left.length} of ${mine.length} sent`;
+    const why = !left.length
+      ? 'Two things. <b>Tell Emmanuel</b> so he can sign you off: that is what your pay turns on. And if you would rather keep going, go and use Zuri as if it were a normal working day of your own, and tell us in the group anything that is slow, confusing or wrong. That is how the two best finds of last week turned up, and neither was on any script.'
+      : 'This is everything for the week, not just today. Take them in any order and go as far as you like \u2014 your pay is for the week, not for each one, so finishing early costs you nothing and helps us a lot. It is not a race though: a step answered in a few seconds has not been tested, and that rule still counts.';
+    return `<div class="card" style="border-left:4px solid var(--now)"><b>${head}</b>
+      <div class="why" style="margin:6px 0 10px">${why}</div>
+      <div style="margin:0 0 10px">${rows}</div>
+      ${nxt ? `<a class="big" id="rot-next" data-next="${esc(nxt)}" style="display:block;text-align:center;text-decoration:none" href="${esc(rotLink(nxt, name))}">${rotDone(SID()) || SID() !== nxt ? 'Start' : 'Carry on with'} ${esc(ROT_LABEL[nxt])} \u2192</a>`
+            : `<a class="big" id="rot-roam" style="display:block;text-align:center;text-decoration:none" href="${esc(APP + withCode('?practice&role=' + me.role))}">Open Zuri and have a look round \u2192</a>`}</div>`;
+  }
+
+  // ---------- finished: the report ----------
+  function sxSummary(st) {
+    const live = liveSteps(SX.script); const n = (k) => live.filter((s) => st.answers[s.id] && st.answers[s.id].a === k).length;
+    const mins = Math.round(Object.values(st.sessSecs || {}).reduce((t, x) => t + x, 0) / 60);
+    let s = `📝 Test script report — ${WHO()} (script ${SX.script.version}) · ${me.name}\n${live.length} steps: ${n('ok')} ✅ · ${n('fail')} ❌ · ${n('unsure')} 🤷 · about ${mins} min`;
+    live.filter((x) => st.answers[x.id] && st.answers[x.id].a !== 'ok').forEach((x) => { const a = st.answers[x.id]; s += `\n${ANS[a.a][0]} ${x.id} ${tokens(x.do).slice(0, 60)}… — ${a.note || '(no words)'}`; });
+    return s.slice(0, 1000);
+  }
+  function sxFinish() {
+    const st = sxState(); const c = myCoins(st); const sum = sxSummary(st);
+    $('#prog').textContent = `${c.answered} / ${c.total}`;
+    if (st.reported) {
+      $('#main').innerHTML = `<div class="win"><div style="font-size:40px">🎉</div><h2>Report sent — asante sana, ${esc(me.name.split(' ')[0])}!</h2><p>🪙 ${c.coins} coins ≈ KES ${c.kes.toLocaleString('en-GB')}. Jerry sees your answers on the board; you are paid once he checks them.</p></div>
+        ${rotCard(me.name)}
+        <div class="card"><b>Your report</b><pre style="white-space:pre-wrap;font:inherit;font-size:14px;margin:6px 0 0">${esc(sum)}</pre></div>
+        <div class="nav2"><button type="button" id="sx-review">← Look at my answers</button><button type="button" id="sx-list">☰ My list</button></div>`;
+    } else {
+      $('#main').innerHTML = `<div class="now"><div class="lbl"><span>Every step answered</span><span>🪙 ${c.coins}</span></div>
+        <h2>Send your report</h2><div class="why">This is what Jerry gets. Your script only counts as finished once the report is sent (+10 coins).</div>
+        <pre style="white-space:pre-wrap;font:inherit;font-size:14px;background:var(--surface);border-radius:12px;padding:10px;margin:0 0 12px">${esc(sum)}</pre>
+        <button class="big" id="sx-send">📨 Send my report</button></div>
+        <div class="nav2"><button type="button" id="sx-review">← Look at my answers</button><button type="button" id="sx-list">☰ My list</button></div>`;
+      $('#sx-send').onclick = async () => {
+        $('#sx-send').disabled = true;
+        let ok = await logRow('report', ('script:' + SID() + ':' + SX.script.version).slice(0, 60), sum);
+        if (ok === 'rejected') ok = await logRow('note', ('script:report:' + SID()).slice(0, 60), sum);   // until 24_test_scripts.sql allows kind 'report'
+        const s2 = sxState(); s2.reported = new Date().toISOString(); sxSave(s2);
+        toast(ok === true ? 'Report sent — +10 coins!' : 'Report saved — it sends when you have signal.'); sxFinish();
+      };
+    }
+    $('#sx-review').onclick = () => { sxPick = sxOrder()[0].id; sxPlay(); };
+    $('#sx-list').onclick = () => { set('view', 'list'); render(); };
+  }
+  // like log(), but says whether the database refused the row (so the report can fall back to a note)
+  async function logRow(kind, step, note) {
+    const row = { tester: me.name, role: me.role, device, step, kind, note: note || null, version: VERSION };
+    try { const { error } = await sb.from('tester_log').insert(row); if (error) { if (/check constraint|23514/i.test(error.message + (error.code || ''))) return 'rejected'; throw error; } return true; }
+    catch (e) { const q = get('queue', []); q.push(row.kind === 'report' ? { ...row, kind: 'note', step: ('script:report:' + me.role).slice(0, 60) } : row); set('queue', q); return false; }
+  }
+
+  // ---------- screens ----------
+  function askWho() {
+    $('#prog').hidden = true;
+    if (SCRIPT_ONLY) {
+      $('#main').innerHTML = `<div class="card"><h2 style="margin:0 0 4px">Karibu! What is your name?</h2>
+        <p style="color:var(--soft);margin:0 0 8px">Your name goes with your answers, so Jerry knows who found what. You do not need a Zuri account.</p>
+        ${(ONE[SCRIPT_ONLY].squad || []).length ? `<div style="font-weight:700;margin:0 0 6px">Tap your name</div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">${ONE[SCRIPT_ONLY].squad.map((nm) => `<button type="button" class="btn" data-who="${esc(nm)}" style="flex:1 1 44%">${esc(nm.split(' ')[0])}</button>`).join('')}</div>
+          <details><summary style="cursor:pointer;color:var(--soft);font-size:14px">Not one of these?</summary>
+          <label style="margin-top:8px">Your name</label><input id="w-name" placeholder="Type it in" autocomplete="name"><button class="big" id="w-go">Start →</button></details>` :
+          `<label>Your name</label><input id="w-name" placeholder="e.g. Nicholas" autocomplete="name"><button class="big" id="w-go">Start →</button>`}</div>`;
+      const go = (name) => { set(MEKEY, { name, role: ONE[SCRIPT_ONLY].role, script: SCRIPT_ONLY }); location.reload(); };
+      $$('[data-who]').forEach((b) => (b.onclick = () => go(b.dataset.who)));
+      if ($('#w-go')) $('#w-go').onclick = () => { const name = $('#w-name').value.trim(); if (!name) return toast('Type your name first.'); go(name); };
+      return;
+    }
+    $('#main').innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 4px">Karibu! Who are you?</h2>
+        <p style="color:var(--soft);margin:0 0 8px">This list walks you through testing Zuri, one step at a time. Your name goes with your ticks and notes, so Jerry and Claude know who found what.</p>
+        <div style="font-weight:700;margin:0 0 6px">Tap your name</div>
+        <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:14px">${SQUAD.map((p) => `<button type="button" class="btn" data-who="${esc(p.name)}" data-whorole="${esc(p.role)}" style="flex:1 1 44%">${esc(p.name.split(' ')[0])}</button>`).join('')}</div>
+        <details><summary style="cursor:pointer;color:var(--soft);font-size:14px">Not one of these?</summary>
+        <label style="margin-top:8px">Your name</label><input id="w-name" placeholder="e.g. Peter Kamau" autocomplete="name">
+        <label>Your job at Zuri</label>
+        <div class="seg" id="w-role">${Object.entries(ROLES).map(([k, t]) => `<button type="button" data-role="${k}">${t}</button>`).join('')}</div>
+        <button class="big" id="w-go">Start my list →</button></details>
+      </div>`;
+    // One tap sets the name AND the job, because we already know what each of them does. Typing is still
+    // there for anyone not on the roster.
+    $$('[data-who]').forEach((b) => (b.onclick = () => {
+      set('me', { name: b.dataset.who, role: b.dataset.whorole });
+      set('intro_done', false); location.reload();
+    }));
+    let role = null;
+    $$('#w-role button').forEach((b) => (b.onclick = () => { role = b.dataset.role; $$('#w-role button').forEach((x) => x.classList.toggle('on', x === b)); }));
+    $('#w-go').onclick = async () => {
+      const name = $('#w-name').value.trim();
+      if (!name) return toast('Type your name first.');
+      if (!role) return toast('Pick your job.');
+      set('me', { name, role }); set('intro_done', false); location.reload();
+    };
+  }
+
+  // First time here: the three videos, before anything else.
+  function intro() {
+    if (SCRIPT_ONLY) return oneHome();
+    const V = [['howtest', '⭐ How to test Zuri', 2, 'What we need from you, and how to tell us.', me.role], ['tour', '⭐ What Zuri is — the whole system', 5, 'Who it is for, and one job from the call to the fix.', 'admin'], ['day-1', '🌅 A day in the life', 17, 'One working day through Kelvin, Mary, Peter and the partners.', 'finance']];
+    $('#prog').hidden = true; $('#sub').textContent = `${me.name} · ${ROLES[me.role]}`;
+    $('#main').innerHTML = `
+      <div class="now"><div class="lbl"><span>Before you start</span><span>about 25 minutes</span></div>
+        <h2>Watch these first, ${esc(me.name.split(' ')[0])}</h2>
+        <div class="why">Sound on. Each one plays on the real screens and shows you where to tap. Tap ▶, watch, come back here and tick it.</div>
+        ${V.map(([id, t, m, w, r]) => `<div class="card" style="margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap" data-v="${id}">
+          <div style="flex:1;min-width:180px"><b>${esc(t)}</b> <span style="color:var(--faint);font-size:13px">${m} min</span><div style="color:var(--soft);font-size:14px">${esc(w)}</div></div>
+          <a class="links" style="margin:0" href="${esc(practice(r, id))}" target="_blank" rel="noopener"><span style="font-size:15px;font-weight:800;text-decoration:none;color:#fff;background:var(--brand);border-radius:999px;padding:10px 15px;min-height:44px;display:inline-flex;align-items:center">▶ Watch</span></a>
+          <button type="button" class="seen" style="font:inherit;font-weight:700;font-size:14px;padding:9px 12px;border-radius:999px;border:1.5px solid var(--line-strong);background:${state['v-' + id] === 'done' ? 'var(--ok)' : 'var(--surface)'};color:${state['v-' + id] === 'done' ? '#fff' : 'var(--ink)'};cursor:pointer;min-height:44px">${state['v-' + id] === 'done' ? '✓ Watched' : 'I watched it'}</button></div>`).join('')}
+        <button class="big" id="i-go" style="margin-top:8px">Show me my list →</button>
+        <p style="text-align:center;font-size:13px;color:var(--faint);margin:8px 0 0">You can come back to the videos any time from the bottom of your list.</p></div>`;
+    $$('[data-v]').forEach((c) => ($('.seen', c).onclick = async (e) => { const id = 'v-' + c.dataset.v; const on = state[id] !== 'done'; if (on) { state[id] = 'done'; await log('done', id); } else { delete state[id]; } set('state', state); intro(); }));
+    $('#i-go').onclick = () => { set('intro_done', true); render(); };
+  }
+
+  function render() {
+    if (SCRIPT_ONLY) return oneHome();
+    if (!get('intro_done', false)) return intro();
+    // v2.0: once the test script is here, it replaces the old “Try it yourself” checklist rows (same things, now step by step).
+    const steps = planned(stepsFor(me.role)).filter((s) => !(SX.script && s.id.startsWith('c-')));
+    const done = steps.filter((s) => state[s.id] === 'done').length;
+    const open = steps.filter((s) => !state[s.id]);
+    const cur = (pick && steps.find((s) => s.id === pick)) || open[0];
+    const next = open.filter((s) => s !== cur)[0];
+    $('#prog').hidden = false; $('#prog').textContent = `${done} / ${steps.length}`;
+    $('#sub').textContent = `${me.name} · ${ROLES[me.role]}`;
+    const secs = [...new Set(steps.map((s) => s.sec))];
+    $('#main').innerHTML = `
+      <div class="bar"><i style="width:${Math.round((done / Math.max(1, steps.length)) * 100)}%"></i></div>
+      ${rotCard(me.name)}
+      ${noticeCard()}
+      ${sxCard()}
+      ${plan && plan.focus ? `<div class="card" style="border-left:4px solid var(--now)"><b>🎯 ${esc(planBy())} asked you to focus on:</b> ${esc(plan.focus)}</div>` : ''}
+      ${cur ? `<div class="now"><div class="lbl"><span>Now · step ${steps.indexOf(cur) + 1} of ${steps.length}</span><span>${esc(cur.sec)}</span></div>
+        <h2>${esc(cur.t)}</h2><div class="why">${esc(cur.why)}</div>
+        <ol>${cur.how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>
+        <div class="links">${cur.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>
+        <div class="btns"><button class="done" id="b-done">✓ Done</button><button class="skip" id="b-skip">Skip for now</button></div>
+        <div class="tell"><textarea id="tell" placeholder="✍️ Tell Claude anything about this step: what was confusing, slow, or wrong"></textarea>
+          <div class="row"><button id="b-tell">Send to Claude</button><span style="font-size:12.5px;color:var(--faint)">Goes straight to Jerry and Claude, with your name.</span></div></div></div>
+        ${next ? `<div class="next"><b>Then</b>${esc(next.t)}</div>` : ''}`
+      : `<div class="win"><div style="font-size:40px">🎉</div><h2>You finished the list, ${esc(me.name.split(' ')[0])}!</h2><p>Asante sana. Keep using the training copy as a real day — and keep the notes coming.</p></div>`}
+      ${secs.map((sec) => { const ss = steps.filter((s) => s.sec === sec); const d = ss.filter((s) => state[s.id] === 'done').length;
+        return `<h3><span>${esc(sec)}</span><span>${d} / ${ss.length}</span></h3><div class="card">${ss.map((s) => `<div class="row ${state[s.id] === 'done' ? 'done' : state[s.id] === 'skip' ? 'skip' : s === cur ? 'cur' : ''}" data-id="${s.id}"><div class="chk" role="checkbox" aria-checked="${state[s.id] === 'done'}" aria-label="Tick: ${esc(s.t.replace(/^▶ /, ''))}">${state[s.id] === 'done' ? '✓' : ''}</div><span class="t">${esc(s.t.replace(/^▶ /, ''))}</span>${s.sec === 'Watch' ? `<a class="play" href="${esc(s.links[0][1])}" target="_blank" rel="noopener">▶ Play</a>` : ''}</div>`).join('')}</div>`; }).join('')}
+      <p class="foot">Zuri Testers' List ${VERSION} · <button id="b-videos">🎓 The videos again</button> <button id="b-who">Not ${esc(me.name.split(' ')[0])}? Change</button> <a href="../guides/welcome.html" target="_blank" rel="noopener">Read the welcome page</a></p>`;
+    if (cur) {
+      $('#b-done').onclick = async () => { pick = null; state[cur.id] = 'done'; set('state', state); const ok = await log('done', cur.id); toast(ok ? 'Done ✓' : 'Done ✓ (saved on the phone — sends when you have signal)'); render(); };
+      $('#b-skip').onclick = () => { pick = null; state[cur.id] = 'skip'; set('state', state); render(); };
+      wireNotices();
+      $('#b-tell').onclick = async () => { const box = $('#tell'); if (!box) return; const n = box.value.trim(); if (!n) return toast('Write something first.'); const ok = await log('note', cur.id, n); if (box.isConnected) box.value = ''; toast(ok ? 'Sent — thank you!' : 'Saved — sends when you have signal.'); };
+    }
+    $$('.row[data-id]').forEach((r) => (r.onclick = async (e) => {
+      const id = r.dataset.id;
+      if (e.target.closest('a.play')) return;                       // ▶ Play opens the video; it doesn't tick
+      if (!e.target.closest('.chk')) {                                // the words: open this step at the top
+        pick = id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+      }
+      if (state[id] === 'done') { delete state[id]; await log('undone', id); } else if (state[id] === 'skip') { delete state[id]; } else { state[id] = 'done'; await log('done', id); }
+      set('state', state); render();
+    }));
+    $('#b-videos').onclick = () => { set('intro_done', false); render(); };
+    const sg = $('#sx-go'); if (sg) sg.onclick = () => { sxPick = null; const st = sxState(); if (st.reported) { sxFinish(); } else sxPlay(); window.scrollTo(0, 0); };
+    $('#b-who').onclick = () => { if (confirm('Change who you are? Your ticks stay on this phone.')) { localStorage.removeItem('zt_me'); location.reload(); } };
+  }
+
+  // ---------- v2.1 · a one-script link: plain words, the video, the script ----------
+  // v2.18 (1 Nov): the box below filed EVERY note as 'projects:home', whichever one-script link the
+  // tester was on, so a note sent from the business-day link read as Projects. It now uses SCRIPT_ONLY.
+  function oneHome() {
+    set('view', 'list');
+    const st = SX.script ? sxState() : null; const c = SX.script ? myCoins(st) : null;
+    $('#prog').hidden = !c; if (c) $('#prog').textContent = `${c.answered} / ${c.total}`;
+    $('#sub').textContent = `${me.name} · ${WHO()}`;
+    const vidStep = SX.script && liveSteps(SX.script).find((x) => /play=/.test(x.link || ''));
+    const vid = APP + withCode('?practice&role=' + me.role) + (vidStep ? vidStep.link : '#learn');
+    $('#main').innerHTML = `
+      <div class="now" id="one-what"><div class="lbl"><span>What you are testing</span><span>${esc(ONE[SCRIPT_ONLY].tag)}</span></div>
+        <h2>Hello ${esc(me.name.split(' ')[0])} — thank you for helping!</h2>
+        ${ONE[SCRIPT_ONLY].intro}</div>
+      ${ONE[SCRIPT_ONLY].video ? `<div class="card" id="one-video" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>▶ Your video: ${ONE[SCRIPT_ONLY].video.name}</b> <span style="color:var(--faint);font-size:13px">${ONE[SCRIPT_ONLY].video.mins}</span>
+        <div style="color:var(--soft);font-size:14px">Sound on. It plays on the real screens and shows where to tap. You can stop it with ✕ at any time. It is also step 1 of your test script.</div></div>
+        <a class="big" style="display:inline-block;width:auto;text-decoration:none;text-align:center;padding:12px 16px" href="${esc(vid)}" target="_blank" rel="noopener">▶ Play</a></div>` : ''}
+      ${rotCard(me.name)}
+      ${noticeCard()}
+      ${SX.script ? sxCard() : '<div class="card">Loading your test script…</div>'}
+      <div class="tell card"><textarea id="tell" placeholder="✍️ Anything to tell Jerry about ${esc(ONE[SCRIPT_ONLY].about)}? What was confusing, slow, or wrong"></textarea>
+        <div class="row"><button id="b-tell">Send</button><span style="font-size:12.5px;color:var(--faint)">Goes straight to Jerry and Claude, with your name.</span></div></div>
+      <p class="foot">Zuri Testers' List ${VERSION} · ${esc(WHO())} <button id="b-who">Not ${esc(me.name.split(' ')[0])}? Change</button></p>`;
+    const sg = $('#sx-go'); if (sg) sg.onclick = () => { sxPick = null; const s2 = sxState(); if (s2.reported) sxFinish(); else sxPlay(); window.scrollTo(0, 0); };
+    wireNotices();
+    $('#b-tell').onclick = async () => { const box = $('#tell'); if (!box) return; const n = box.value.trim(); if (!n) return toast('Write something first.'); const ok = await log('note', SCRIPT_ONLY + ':home', n); if (box.isConnected) box.value = ''; toast(ok ? 'Sent — thank you!' : 'Saved — sends when you have signal.'); };
+    $('#b-who').onclick = () => { if (confirm('Change your name? Your answers stay on this phone.')) { localStorage.removeItem('zt_' + MEKEY); location.href = location.pathname + '?script=' + SCRIPT_ONLY; } };
+  }
+
+  // ---------- partners only (7 Oct deep check #16) ----------
+  // The board shows every tester's name and notes, and a plan changes what everyone tests, so both need a partner
+  // signed in to the training copy on this phone (same browser = same sign-in). The database enforces it once
+  // supabase/21_deep_check_fixes.sql is run; until then this check keeps the pages from opening for anyone with a code.
+  async function partner() {
+    try {
+      const a = supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      const { data } = await a.auth.getSession();
+      if (!data || !data.session) return null;
+      const { data: p } = await a.from('profiles').select('full_name,role,active').eq('id', data.session.user.id).maybeSingle();
+      return p && p.active && p.role === 'admin' ? { a, p } : null;
+    } catch (e) { return null; }
+  }
+  function partnersOnly() {
+    $('#prog').hidden = true; $('#sub').textContent = 'Partners only';
+    $('#main').innerHTML = `<div class="card"><b>🔒 For the partners</b><p style="color:var(--soft);margin:4px 0 10px">The testers' board and their plans are for the partners. Sign in to the training copy as a partner on this phone, then come back to this page.</p>
+      <a class="big" style="display:block;text-align:center;text-decoration:none" href="${esc(APP + withCode('?training'))}">🟠 Sign in to the training copy</a></div>`;
+  }
+
+  // ---------- the board (Jerry): ?board ----------
+  async function board() {
+    const ok = await partner(); if (!ok) return partnersOnly();
+    $('#sub').textContent = "Everyone's progress and notes";
+    const { data, error } = await ok.a.from('tester_log').select('*').order('at', { ascending: false }).limit(5000);
+    if (error) { $('#main').innerHTML = `<div class="card">Could not load: ${esc(error.message)}</div>`; return; }
+    const people = {};
+    data.forEach((r) => { if (/^(bw|auto):/.test(String(r.step))) return; const p = people[r.tester + '|' + r.role] = people[r.tester + '|' + r.role] || { name: r.tester, role: r.role, done: new Set(), notes: [], last: r.at, first: r.at }; if (r.kind === 'done') p.done.add(r.step); if (r.kind === 'undone') p.done.delete(r.step); if (r.kind === 'note') p.notes.push(r); p.first = r.at; });
+    const fmt = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const title = (p, id) => (stepsFor(p.role).find((s) => s.id === id) || {}).t || id;
+    const scripts = await boardScripts(ok, data);                            // v2.0: the test-script part (empty string if unavailable)
+    const bwb = await boardBW(ok, data).catch((e) => ({ html: `<div class="banner">🏢 Business Week part didn't load: ${esc(e.message || e)}</div>`, wire: null })); // v2.2
+    $('#main').innerHTML = `<div class="card"><b>📊 Testers' board</b><p style="color:var(--soft);margin:4px 0 0">Every answer, tick and note from the Testers' List, newest first. Say “read the testers' list” to Claude and it reads this too.</p></div>
+      ${bwb.html}
+      ${scripts.html}
+      <h3><span>The old list (videos, getting ready)</span><span></span></h3>
+      <div class="card"><table><tr><th>Tester</th><th>Job</th><th>Done</th><th>Last seen</th><th></th></tr>${Object.values(people).map((p) => { const n = stepsFor(p.role).length; return `<tr><td>${esc(p.name)}</td><td>${ROLES[p.role]}</td><td><span class="pill ${p.done.size === n ? 'ok' : ''}">${p.done.size} / ${n}</span></td><td>${fmt(p.last)}</td><td><a href="?plan=${encodeURIComponent(p.name)}&role=${p.role}" style="font-weight:700;color:var(--brand)">✏️ Plan</a></td></tr>`; }).join('') || '<tr><td colspan="5" style="color:var(--faint)">Nobody yet.</td></tr>'}</table>
+      <p style="margin:10px 0 0;font-size:14px">Plan for everyone with a job: ${Object.entries(ROLES).map(([k, t]) => `<a href="?plan=*&role=${k}" style="font-weight:700;color:var(--brand);margin-right:10px">${t}</a>`).join('')}</p></div>
+      <h3><span>Notes to Claude</span><span>${data.filter((r) => r.kind === 'note' && !String(r.step).startsWith('auto:')).length}</span></h3>
+      <div class="card">${data.filter((r) => r.kind === 'note' && !String(r.step).startsWith('auto:')).map((r) => `<div class="row" style="cursor:default;align-items:flex-start"><div style="flex:1"><div>${esc(r.note)}</div><div class="m" style="white-space:normal">${esc(r.tester)} · ${esc(title({ role: r.role }, r.step))} · ${fmt(r.at)}</div></div></div>`).join('') || '<div style="color:var(--faint)">No notes yet.</div>'}</div>`;
+    if (scripts.wire) scripts.wire();
+    if (bwb.wire) bwb.wire();
+  }
+
+  // ---------- v2.0 · the board's test-script part: coverage grid, testers, nudges, rewards, payments ----------
+  async function boardScripts(ok, log) {
+    const sc = {};
+    await Promise.all(Object.keys(ROLES).map(async (r) => { sc[r] = await loadScript(r); }));
+    const q = async (t, fn) => { try { const r = await fn(ok.a.from(t)); if (r.error) return { missing: isMissing(r.error), err: r.error, data: [] }; return { data: r.data || [] }; } catch (e) { return { err: e, data: [] }; } };
+    const [A, RS, CF, PY, PH, PR] = await Promise.all([
+      q('script_answers', (t) => t.select('*').order('client_at', { ascending: true }).limit(10000)),
+      q('test_reward_settings', (t) => t.select('*').order('at', { ascending: false }).limit(1)),
+      q('test_confirmed', (t) => t.select('*').order('at', { ascending: false }).limit(5000)),
+      q('test_payments', (t) => t.select('*').order('at', { ascending: false }).limit(5000)),
+      q('tester_phones', (t) => t.select('*').order('at', { ascending: false }).limit(1000)),
+      q('profiles', (t) => t.select('full_name,phone')),
+    ]);
+    const missing = [A, RS, CF, PY, PH].some((x) => x.missing);
+    const rw = (RS.data[0] && { kes_per_script: RS.data[0].kes_per_script, kes_per_problem: RS.data[0].kes_per_problem, weekly_cap: RS.data[0].weekly_cap }) || REWARD_DEFAULT;
+    const low = (s) => String(s || '').trim().toLowerCase();
+    const who = (n, r) => low(n) + '|' + r;
+    const T = {};                                                             // tester key → everything about them
+    const tester = (name, role) => (T[who(name, role)] = T[who(name, role)] || { name, role, rows: [], latest: {}, last: 0, logLast: 0, report: null });
+    A.data.forEach((r) => { if (!ROLES[r.role]) return; const t = tester(r.tester, r.role); t.rows.push(r); const c = t.latest[r.step]; if (!c || c.client_at <= r.client_at) t.latest[r.step] = r; t.last = Math.max(t.last, Date.parse(r.client_at)); });
+    log.forEach((r) => { if (!ROLES[r.role] || String(r.step).startsWith('auto:') || String(r.step).startsWith('bw:')) return; const t = tester(r.tester, r.role); t.logLast = Math.max(t.logLast, Date.parse(r.at));
+      if ((r.kind === 'report' || (r.kind === 'note' && String(r.step).startsWith('script:report:'))) && (!t.report || t.report.at < r.at)) t.report = r; });
+    const conf = {}; CF.data.forEach((r) => { const k = who(r.tester, r.role) + '|' + r.step; if (!conf[k]) conf[k] = r; });  // newest first
+    const phones = {}; PH.data.forEach((r) => { if (!phones[low(r.tester)]) phones[low(r.tester)] = r.phone; });
+    const profPhone = (name) => { const ps = PR.data.filter((p) => p.phone); const ex = ps.find((p) => low(p.full_name) === low(name)); if (ex) return ex.phone; const f = low(name).split(' ')[0]; const m = ps.filter((p) => low(p.full_name).split(' ')[0] === f); return m.length === 1 ? m[0].phone : null; };
+    const weekKey = (t) => { const d = new Date(Date.parse(t) + 3 * 3600e3); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); };
+    const now = Date.now();
+    const list = Object.values(T).map((t) => {
+      const s = sc[t.role]; const live = liveSteps(s); const ids = new Set(live.map((x) => x.id));
+      const lat = Object.values(t.latest).filter((r) => ids.has(r.step));
+      const done = lat.length; const first = t.rows.length ? Math.min(...t.rows.map((r) => Date.parse(r.client_at))) : null;
+      const finished = !!t.report && done === live.length && live.length > 0;
+      const reds = lat.filter((r) => r.answer !== 'ok').map((r) => ({ ...r, conf: conf[who(t.name, t.role) + '|' + r.step] || null }));
+      const confirmed = reds.filter((r) => r.conf && r.conf.status === 'confirmed');
+      const sess = liveSessions(s).map((ss) => { const rs = t.rows.filter((r) => r.session === ss.id); const secs = rs.length ? Math.max(...rs.map((r) => r.session_secs || 0)) : 0; const n = ss.steps.filter((x) => t.latest[x.id]).length;
+        return { id: ss.id, title: ss.title, mins: ss.mins, secs, n, total: ss.steps.length, under: n === ss.steps.length && secs < ss.mins * 60 * 0.35 }; });
+      const rush = t.rows.filter((r) => r.secs != null && r.secs < RUSH_SECS).length;
+      const items = (finished ? [{ at: t.report.at, kes: rw.kes_per_script }] : []).concat(confirmed.map((r) => ({ at: r.conf.at, kes: rw.kes_per_problem })));
+      const weeks = {}; items.forEach((i) => { const k = weekKey(i.at); weeks[k] = (weeks[k] || 0) + i.kes; });
+      const earned = Object.values(weeks).reduce((a, v) => a + Math.min(v, rw.weekly_cap), 0);
+      const capped = Object.values(weeks).some((v) => v > rw.weekly_cap);
+      const pays = PY.data.filter((p) => low(p.tester) === low(t.name) && (!p.role || p.role === t.role));
+      const paid = pays.reduce((a, p) => a + Number(p.amount || 0), 0);
+      const last = Math.max(t.last, t.logLast) || null;
+      const fby = first ? first + FINISH_DAYS * 864e5 : null;
+      const stop = live.find((x) => !t.latest[x.id]);
+      return { ...t, live, done, first, finished, reds, confirmed, sess, rush, earned, capped, paid, owed: Math.max(0, earned - paid), pays, last, fby, overdue: fby && !finished && now > fby, stop,
+        coins: done + 5 * confirmed.length + (finished ? 10 : 0), phone: phones[low(t.name)] || profPhone(t.name), phoneFrom: phones[low(t.name)] ? 'board' : 'account',
+        nudge: !finished && last && now - last >= 2 * 864e5 };
+    }).sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
+
+    // ── the coverage grid, one per job ──
+    const grid = (role) => {
+      const s = sc[role]; if (!s) return `<div class="card">No script for ${ROLES[role]} (testers/scripts/${role}.json didn't load).</div>`;
+      const live = liveSteps(s); const ts = list.filter((t) => t.role === role && t.rows.length);
+      const passed = live.filter((x) => ts.some((t) => t.latest[x.id] && t.latest[x.id].answer === 'ok'));
+      const full = live.length && passed.length === live.length;
+      const pend = s.sessions.filter((x) => x.pending);
+      return `<div class="tcard" data-grid="${role}"><h4>${ROLES[role]} ${full ? '<span class="flag ok">✅ Fully tested</span>' : `<span class="flag amber">${passed.length} of ${live.length} steps passed</span>`}</h4>
+        <p style="font-size:12.5px;color:var(--faint);margin:0 0 6px">Fully tested = every step has a ✅ from someone in this job. Script ${esc(s.version)}. Tap a square to read the answer.${pend.length ? ' Waiting to be switched on: ' + pend.map((p) => esc(p.title)).join(', ') + '.' : ''}</p>
+        ${ts.length ? `<div class="scroll-x"><table class="grid"><tr><th></th>${ts.map((t) => `<th title="${esc(t.name)}">${esc(t.name.split(' ')[0].slice(0, 8))}</th>`).join('')}</tr>
+          ${live.map((x) => `<tr><td class="s" title="${esc(tokens(x.do))}">${passed.includes(x) ? '✅' : '⬜'} ${esc(x.id)} ${esc(tokens(x.do).slice(0, 26))}</td>${ts.map((t) => { const a = t.latest[x.id]; return `<td class="c ${a ? a.answer : 'none'}" data-cell="${esc(t.name)}|${esc(x.id)}" data-tip="${esc(t.name + ' · ' + x.id + ': ' + (a ? ANS[a.answer][1] + (a.note ? ' — ' + a.note : '') : 'not answered yet'))}">${a ? { ok: '✓', fail: '✗', unsure: '?' }[a.answer] : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>` : '<div style="color:var(--faint)">Nobody in this job has started the script yet.</div>'}</div>`;
+    };
+    // ── the nudge: a WhatsApp message with the text written, which Jerry sends himself ──
+    const testersLink = 'https://jerrywins1.github.io/zuri-system/preview/testers/';
+    const nudgeText = (t) => { const s = sc[t.role]; const ss = t.stop ? liveSessions(s).find((x) => x.id === t.stop.sid) : null; const si = ss ? liveSessions(s).indexOf(ss) + 1 : 0; const k = ss ? ss.steps.findIndex((x) => x.id === t.stop.id) + 1 : 0;
+      return `Habari ${t.name.split(' ')[0]}! 👋 Your Zuri test script is waiting.` + (t.rows.length && t.stop ? ` You stopped at session ${si}, step ${k}: “${tokens(t.stop.do).slice(0, 90)}${tokens(t.stop.do).length > 90 ? '…' : ''}” — about ${ss.mins} minutes to finish that session.` : ' It starts with 20 minutes of easy steps in practice.')
+        + ` Open it here: ${testersLink}` + (t.fby ? ` Please finish by ${fmtDay(t.fby)}.` : '') + ` Finishing earns KES ${rw.kes_per_script}, and each real problem you find +KES ${rw.kes_per_problem}. Asante! — Jerry`; };
+    const waNum = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '254' + d.slice(1); else if (d.length === 9) d = '254' + d; return d; };
+    const waLink = (t) => 'https://wa.me/' + (t.phone ? waNum(t.phone) : '') + '?text=' + encodeURIComponent(nudgeText(t));
+    const nudges = list.filter((t) => t.nudge);
+    const ago = (ms) => { const d = Math.floor((now - ms) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
+    const kes = (n) => 'KES ' + Number(n || 0).toLocaleString('en-GB');
+    const today = ymdL(new Date());
+
+    const card = (t) => `<div class="tcard" data-t="${esc(who(t.name, t.role))}">
+      <h4>${esc(t.name)} <span style="font-weight:600;color:var(--faint);font-size:13px">${ROLES[t.role]}</span></h4>
+      <div>${t.finished ? '<span class="flag ok">✅ Finished · report sent</span>' : t.report ? '<span class="flag amber">Report sent, steps missing</span>' : ''}${t.overdue ? `<span class="flag">⏰ Overdue — was due ${fmtDay(t.fby)}</span>` : ''}${t.rush ? `<span class="flag amber">⚡ ${t.rush} answer${t.rush > 1 ? 's' : ''} under ${RUSH_SECS} s apart</span>` : ''}${t.sess.filter((x) => x.under).map((x) => `<span class="flag amber">🏃 ${esc(x.title)}: ${mmss(x.secs)} of ~${x.mins} min</span>`).join('')}${t.nudge ? '<span class="flag">💤 needs a nudge</span>' : ''}</div>
+      <div class="kv" style="margin-top:6px"><b>Last active</b><span>${t.last ? fmtWhen(t.last) + ' (' + ago(t.last) + ')' : '—'}</span>
+        <b>Steps done</b><span>${t.done} / ${t.live.length}</span>
+        <b>Finish by</b><span>${t.fby ? fmtDay(t.fby) : 'starts with their first step'}</span>
+        <b>Time</b><span>${t.sess.map((x) => `${esc(x.id)} ${mmss(x.secs)} / ${x.mins} min (${x.n}/${x.total})`).join(' · ')}</span>
+        <b>Coins</b><span>🪙 ${t.coins}</span>
+        <b>KES</b><span>earned ${kes(t.earned)}${t.capped ? ' (weekly cap)' : ''} · paid ${kes(t.paid)} · <b style="color:var(--ink)">owed ${kes(t.owed)}</b></span></div>
+      ${t.reds.length ? `<div style="margin-top:8px"><b style="font-size:13px">Problems and questions (${t.reds.length})</b>${t.reds.map((r) => { const st = t.live.find((x) => x.id === r.step) || { do: r.step };
+        return `<div class="red ${r.answer === 'unsure' ? 'unsure' : ''}"><b>${ANS[r.answer][0]} ${esc(r.step)}</b> ${esc(tokens(st.do).slice(0, 90))}<div>“${esc(r.note || '(no words)')}”</div>${r.shot ? `<img src="${esc(r.shot)}" alt="Screenshot from ${esc(t.name)}">` : ''}
+          <div>${r.conf ? (r.conf.status === 'confirmed' ? `<span class="flag ok">✔ Confirmed real · +5 coins · ${esc(r.conf.by_who || '')}</span>` : `<span class="flag amber">Not a problem · ${esc(r.conf.by_who || '')}</span>`) : '<span class="flag amber">pending — not confirmed yet</span>'}
+          <button class="mini go" data-conf="confirmed" data-step="${esc(r.step)}">✔ Real problem</button><button class="mini" data-conf="rejected" data-step="${esc(r.step)}">✖ Not a problem</button></div></div>`; }).join('')}</div>` : ''}
+      ${t.report ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">📨 Their report · ${fmtWhen(t.report.at)}</summary><pre style="white-space:pre-wrap;font:inherit;font-size:13px">${esc(t.report.note || '')}</pre></details>` : ''}
+      <div style="margin-top:8px"><label style="margin:0 0 2px">WhatsApp number ${t.phone ? `<span style="font-weight:500;color:var(--faint)">(${t.phoneFrom === 'board' ? 'saved here' : 'from their Zuri account'})</span>` : ''}</label>
+        <div style="display:flex;gap:6px"><input data-phone value="${esc(t.phone || '')}" placeholder="07…" inputmode="tel" style="padding:8px"><button class="mini" data-savephone>Save</button></div>
+        ${t.finished ? '' : `<a class="mini go" data-nudge href="${esc(waLink(t))}" target="_blank" rel="noopener" style="margin-top:6px">💬 WhatsApp nudge (you send it)</a>`}</div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">💵 Mark paid${t.pays.length ? ' · ' + t.pays.length + ' payment' + (t.pays.length > 1 ? 's' : '') : ''}</summary>
+        <div class="form3"><div><label>Amount (KES)</label><input data-pamt inputmode="numeric" value="${t.owed || ''}"></div><div><label>M-Pesa code</label><input data-pcode autocapitalize="characters" placeholder="UK…"></div><div><label>Date</label><input data-pdate type="date" value="${today}"></div></div>
+        <button class="mini go" data-pay>Record the payment</button><span style="font-size:12px;color:var(--faint)"> Records only — send the money in M-Pesa first.</span>
+        ${t.pays.map((p) => `<div style="font-size:13px;margin-top:4px">✔ ${kes(p.amount)} · ${esc(p.mpesa_code || 'no code')} · ${esc(p.paid_on)} · by ${esc(p.by_who || '?')}</div>`).join('')}</details></div>`;
+
+    const coinRows = Object.keys(ROLES).filter((r) => sc[r]).map((r) => `${ROLES[r]}: ${liveSteps(sc[r]).length} steps + 10 = ${liveSteps(sc[r]).length + 10} coins → 1 coin ≈ <b data-coin="${r}">KES ${coinValue(sc[r], rw)}</b>`).join('<br>');
+    const html = `
+      ${missing ? `<div class="banner">⚙️ The test-script board needs <b>supabase/24_test_scripts.sql</b> run on the training copy. Until then testers' answers wait on their phones (their ❌/🤷 notes still arrive below as notes), and rewards and payments can't be saved.</div>` : ''}
+      <h3><span>📝 Test scripts — coverage</span><span>${list.filter((t) => t.finished).length} finished</span></h3>
+      ${Object.keys(ROLES).map(grid).join('')}
+      <h3><span>💤 Needs a nudge</span><span>${nudges.length}</span></h3>
+      <div class="card">${nudges.length ? nudges.map((t) => `<div class="row" style="cursor:default;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(t.name)}</b> · ${ROLES[t.role]}<div class="m" style="white-space:normal">last active ${ago(t.last)} · ${t.done} / ${t.live.length} steps${t.phone ? '' : ' · no phone yet — add it on their card below'}</div></div><a class="mini go" data-nudgelist href="${esc(waLink(t))}" target="_blank" rel="noopener">💬 WhatsApp</a></div>`).join('') + '<p style="font-size:12.5px;color:var(--faint);margin:6px 0 0">The message opens in WhatsApp with the words written — nothing is sent until you press send.</p>' : '<div style="color:var(--faint)">Nobody — everyone has been active in the last 2 days or has finished.</div>'}</div>
+      <h3><span>👥 Testers</span><span>${list.length}</span></h3>
+      ${list.map(card).join('') || '<div class="card" style="color:var(--faint)">Nobody yet.</div>'}
+      <h3><span>🪙 Testing reward</span><span>partners only</span></h3>
+      <div class="card" id="rw"><div class="form3"><div><label>KES per finished script</label><input id="rw-s" inputmode="numeric" value="${rw.kes_per_script}"></div><div><label>KES per confirmed problem</label><input id="rw-p" inputmode="numeric" value="${rw.kes_per_problem}"></div><div><label>Weekly cap per person</label><input id="rw-c" inputmode="numeric" value="${rw.weekly_cap}"></div></div>
+        <button class="mini go" id="rw-save" style="margin-top:8px">Save the reward</button>
+        <p style="font-size:13px;margin:8px 0 0">${coinRows}</p>
+        <p style="font-size:13px;color:var(--soft);margin:8px 0 0">1 coin per step answered · +5 per problem you confirm as real · +10 for finishing and sending the report. A script counts as finished only when every step is answered and the report is sent. KES = finished scripts + confirmed problems, capped per person per week.</p>
+        <p style="font-size:13px;margin:8px 0 0"><b>Zuri staff: add it to the Pay run as a 'Testing bonus' line.</b> “Mark paid” only writes it down — it never moves money.</p></div>`;
+    const wire = () => {
+      const by = ok.p.full_name || 'Jerry';
+      const done = (r, msg) => { if (r.error) { toast(isMissing(r.error) ? 'Run supabase/24_test_scripts.sql first.' : 'Could not save: ' + r.error.message); return false; } toast(msg); setTimeout(board, 500); return true; };
+      $$('td.c[data-tip]').forEach((c) => (c.onclick = () => toast(c.dataset.tip)));
+      $('#rw-save').onclick = async () => { const v = { kes_per_script: parseInt($('#rw-s').value, 10), kes_per_problem: parseInt($('#rw-p').value, 10), weekly_cap: parseInt($('#rw-c').value, 10) };
+        if (Object.values(v).some((x) => !(x >= 0))) return toast('Type whole numbers (0 or more).');
+        done(await ok.a.from('test_reward_settings').insert({ ...v, by_who: by }), 'Reward saved — coin values updated.'); };
+      $$('.tcard[data-t]').forEach((box) => {
+        const t = list.find((x) => who(x.name, x.role) === box.dataset.t); if (!t) return;
+        $$('[data-conf]', box).forEach((b) => (b.onclick = async () => done(await ok.a.from('test_confirmed').insert({ tester: t.name, role: t.role, step: b.dataset.step, status: b.dataset.conf, by_who: by }), b.dataset.conf === 'confirmed' ? 'Confirmed — +5 coins for ' + t.name.split(' ')[0] + '.' : 'Marked: not a problem.')));
+        $('[data-savephone]', box).onclick = async () => { const p = $('[data-phone]', box).value.trim(); if (p.replace(/\D/g, '').length < 9) return toast('Type the full phone number, e.g. 0712 345 678.'); done(await ok.a.from('tester_phones').insert({ tester: t.name, phone: p, by_who: by }), 'Phone saved.'); };
+        $('[data-pay]', box).onclick = async () => { const amt = parseInt($('[data-pamt]', box).value, 10); if (!(amt > 0)) return toast('Type the amount sent.');
+          if (!confirm(`Write down that ${t.name} was paid KES ${amt.toLocaleString('en-GB')}? (This does not send money.)`)) return;
+          done(await ok.a.from('test_payments').insert({ tester: t.name, role: t.role, amount: amt, mpesa_code: $('[data-pcode]', box).value.trim().toUpperCase() || null, paid_on: $('[data-pdate]', box).value || today, by_who: by }), 'Payment written down.'); };
+      });
+    };
+    return { html, wire };
+  }
+
+  // ---------- the plan editor (Jerry): ?plan=<name>&role=<job> ----------
+  async function planEditor() {
+    const ok = await partner(); if (!ok) return partnersOnly();
+    const q = new URLSearchParams(location.search); const who = q.get('plan') || '*'; const role = ROLES[q.get('role')] ? q.get('role') : 'field';
+    $('#sub').textContent = 'What should ' + (who === '*' ? 'every ' + ROLES[role] : who) + ' test?';
+    const steps = stepsFor(role);
+    let current = null;
+    try { const { data } = await sb.from('tester_plan').select('*').order('at', { ascending: false }).limit(200); current = (data || []).find((r) => r.tester.trim().toLowerCase() === who.trim().toLowerCase() && (who !== '*' || !r.role || r.role === role)) || null; } catch (e) {}
+    const chosen = new Set(current && current.steps && current.steps.length ? current.steps : steps.map((s) => s.id));
+    const secs = [...new Set(steps.map((s) => s.sec))];
+    $('#main').innerHTML = `<p style="margin:0 0 6px"><a href="?board">← Board</a></p>
+      <div class="card"><b>✏️ Plan for ${esc(who === '*' ? 'everyone who is a ' + ROLES[role] : who)}</b><p style="color:var(--soft);margin:4px 0 8px">Tick the steps they should do. Untick to leave something out. Their list shows only the ticked steps, in this order.</p>
+        <label>Focus on (one line they see at the top)</label><input id="p-focus" value="${esc(current && current.focus || '')}" placeholder="e.g. Payment follow-ups and the map — tell us about every call">
+        <div class="seg" style="margin-top:10px"><button type="button" id="p-all">Tick all</button><button type="button" id="p-none">Untick all</button></div></div>
+      ${secs.map((sec) => `<h3><span>${esc(sec)}</span></h3><div class="card">${steps.filter((s) => s.sec === sec).map((s) => `<div class="row ${chosen.has(s.id) ? 'done' : ''}" data-id="${s.id}"><div class="chk">${chosen.has(s.id) ? '✓' : ''}</div><span class="t" style="text-decoration:none;color:var(--ink)">${esc(s.t)}</span></div>`).join('')}</div>`).join('')}
+      <div class="card"><button class="big" id="p-save">Save this plan</button><p style="font-size:13px;color:var(--faint);margin:8px 0 0">${current ? 'Last saved ' + new Date(current.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (current.by_who ? ' by ' + esc(current.by_who) : '') : 'No plan yet — they get every step.'}</p></div>`;
+    const paint = () => $$('.row[data-id]').forEach((r) => { const on = chosen.has(r.dataset.id); r.classList.toggle('done', on); $('.chk', r).textContent = on ? '✓' : ''; });
+    $$('.row[data-id]').forEach((r) => (r.onclick = () => { chosen.has(r.dataset.id) ? chosen.delete(r.dataset.id) : chosen.add(r.dataset.id); paint(); }));
+    $('#p-all').onclick = () => { steps.forEach((s) => chosen.add(s.id)); paint(); };
+    $('#p-none').onclick = () => { chosen.clear(); paint(); };
+    $('#p-save').onclick = async () => {
+      const ids = steps.map((s) => s.id).filter((id) => chosen.has(id));
+      if (!ids.length) return toast('Tick at least one step.');
+      const { error } = await ok.a.from('tester_plan').insert({ tester: who, role: who === '*' ? role : role, steps: ids.length === steps.length ? [] : ids, focus: $('#p-focus').value.trim() || null, by_who: ok.p.full_name || 'Jerry' });
+      if (error) return toast('Could not save: ' + error.message);
+      toast('Plan saved — their list updates next time they open it.'); setTimeout(() => (location.href = '?board'), 900);
+    };
+  }
+
+
+  // ======================================================================================================
+  // ---------- v2.2 · 🏢 BUSINESS WEEK: ?bw (the testers) and the board's Business Week part ----------
+  // ======================================================================================================
+  const BWKEY = 'bw_json';
+  const kenyaDay = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const dayNo = (bw, ymd) => Math.round((Date.parse(ymd) - Date.parse(bw.start)) / 864e5) + 1;
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  async function bwLoad() {
+    try { const r = await fetch('scripts/business_week.json?v=' + encodeURIComponent(VERSION.split(' ')[0]), { cache: 'no-cache' }); if (!r.ok) throw new Error('json ' + r.status); const j = await r.json(); set(BWKEY, j); return j; }
+    catch (e) { return get(BWKEY, null); }
+  }
+  const bwStep = (n, role, id) => ('bw:d' + n + ':' + role + ':' + id).slice(0, 60);
+  const bwParse = (step) => { const m = /^bw:d(\d+):([A-Z0-9]+):(.+)$/.exec(String(step || '')); return m ? { n: +m[1], role: m[2], id: m[3] } : null; };
+
+  // v2.5: which Zuri app version this copy serves (read from js/app.js), asked once per page
+  let appVP = null;
+  const appVersion = () => (appVP = appVP || fetch(APP + 'js/app.js', { cache: 'no-store' }).then((r) => r.text()).then((t) => ((t.match(/Z\.version = '([^' ]+)/) || [])[1] || '')).catch(() => ''));
+  const FACES = [[1, '😫', 'Very hard'], [2, '😕', 'Hard'], [3, '😐', 'OK'], [4, '🙂', 'Easy'], [5, '😄', 'Very easy']];
+  const SELF = [['yes', '✅ Yes'], ['partly', '〰️ Partly'], ['no', '✖ No']];
+  const asLines = (x) => (Array.isArray(x) ? x.filter(Boolean).map(String) : x ? [String(x)] : []);
+
+  async function bwMain() {
+    $('#prog').hidden = true; $('#sub').textContent = 'Business Week · 17–23 Oct';
+    $('#main').innerHTML = '<div class="card">Loading Business Week…</div>';
+    const bw = await bwLoad();
+    if (!bw) { $('#main').innerHTML = '<div class="card">Business Week could not load. Check your signal and pull down to try again.</div>'; return; }
+    // v2.4 (15 Oct, Jerry: "We need to test the one that we will deliver. Every time an update happens the testing needs to
+    //       restart."): every tick says which version of the Zuri app it was done on, so the board can tell a pass on an
+    //       older version from a pass on the version we deliver.
+    const appV = await appVersion();
+    const RL = Object.fromEntries(bw.roles.map((r) => [r.id, r]));
+    let bme = get('bw_me', null);
+    const n = (QS.get('n') || '').trim().replace(/\s+/g, ' ').slice(0, 60), r = (QS.get('r') || '').toUpperCase();
+    if (n && RL[r] && (!bme || bme.name !== n || bme.role !== r)) { bme = { name: n, role: r }; set('bw_me', bme); }
+    if (!bme || !RL[bme.role]) return bwWho(bw, RL);
+    const today = local && QS.get('today') ? +QS.get('today') : dayNo(bw, kenyaDay());
+    let view = Math.min(bw.days.length, Math.max(1, get('bw_view', null) && get('bw_view_on', '') === kenyaDay() ? get('bw_view', 1) : today));
+    const st = get('bw_state', {});                                         // challenge id → 'done' | 'fail' (the in-app coach writes it too)
+    const role = RL[bme.role];
+    const logAs = { tester: bme.name, role: role.log };
+    const rowFor = (kind, step, note) => ({ ...logAs, device, step, kind, note: note || null, version: (VERSION.split(' ')[0] + (appV ? ' · app ' + appV : '')) });
+    async function bwLog(kind, step, note) {
+      const row = rowFor(kind, step, note);
+      try { const { error } = await sb.from('tester_log').insert(row); if (error) throw error; return true; }
+      catch (e) { const q = get('queue', []); q.push(row); set('queue', q); return false; }
+    }
+    // v2.5 · the measures behind each ✅: seconds since the card was opened, 💡 hint used, the 1–5 ease face, and for a
+    //       real-world problem what they did and whether they ended the same way. The done row waits (bw_pend) until the
+    //       tester answers or skips; if the page closes first it goes into the send queue with what is known.
+    const seen = get('bw_seen', {}); const hints = get('bw_hint', {}); let pend = get('bw_pend', {});
+    const savePend = () => set('bw_pend', pend);
+    const noteFor = (p) => JSON.stringify({ v: 1, via: 'page', s: Number.isFinite(p.s) ? p.s : null, n: null, p: null, hit: null, ease: p.ease || null, hint: p.hint ? 1 : 0, self: p.self || null, said: String(p.said || '').slice(0, 200) });
+    const parkPend = (olderThan) => {
+      const q = get('queue', []); let moved = 0;
+      Object.keys(pend).forEach((id) => { const p = pend[id]; if (!p || !p.step || Date.now() - (p.at || 0) < olderThan) return; q.push(rowFor('done', p.step, noteFor(p))); delete pend[id]; moved++; });
+      if (moved) { set('queue', q); savePend(); }
+    };
+    parkPend(30 * 60e3);                                                    // answers left hanging from an earlier visit
+    window.addEventListener('pagehide', () => parkPend(0));
+    const exp = new Set(), shut = new Set();                                // cards the tester opened / closed by hand
+    let confirmed = get('bw_conf', []);
+    sb.from('test_confirmed').select('tester,role,step,status,at').order('at', { ascending: false }).limit(2000).then(({ data }) => {
+      if (!data) return; const seenS = {}; const c = [];
+      data.filter((x) => x.tester.trim().toLowerCase() === bme.name.trim().toLowerCase() && String(x.step).startsWith('bw:')).forEach((x) => { if (seenS[x.step]) return; seenS[x.step] = 1; if (x.status === 'confirmed') c.push(x.step.slice(3)); });
+      confirmed = c; set('bw_conf', c); if ($('#bw-pay')) $('#bw-pay').textContent = payLine();
+    }, () => {});
+    const payLine = () => {
+      let days = 0, probs = 0;
+      bw.days.forEach((d) => { const mine = d.ch.filter((c) => c.role === bme.role); const done = mine.filter((c) => st[c.id] === 'done').length; if (done >= bw.pay.min_done_for_day) days++;
+        probs += Math.min(bw.pay.problems_cap_day, mine.filter((c) => confirmed.includes(c.id)).length); });
+      return `💵 So far: ${days} day${days === 1 ? '' : 's'} × ${bw.pay.day} + ${probs} confirmed problem${probs === 1 ? '' : 's'} × ${bw.pay.problem} = KES ${(days * bw.pay.day + probs * bw.pay.problem).toLocaleString('en-GB')} (Jerry checks it)`;
+    };
+    const draw = () => {
+      set('bw_view', view); set('bw_view_on', kenyaDay());
+      const d = bw.days[view - 1]; const mine = d.ch.filter((c) => c.role === bme.role);
+      const open = today >= 1 && view <= today;
+      const done = mine.filter((c) => st[c.id] === 'done').length;
+      const cur = (mine.find((c) => !st[c.id]) || {}).id;
+      const expanded = (c) => !open || !!pend[c.id] || exp.has(c.id) || (c.id === cur && !shut.has(c.id));
+      $('#prog').hidden = false; $('#prog').textContent = `${done} / ${mine.length}`;
+      $('#sub').textContent = `${bme.name} · ${role.short} · Business Week`;
+      const when = today < 1 ? `Starts ${new Date(bw.start + 'T09:00:00+03:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })} — you can read your challenges now.` : today > bw.days.length ? 'The week is over — asante sana! You can still read and send notes.' : `Today is day ${today} of ${bw.days.length}.`;
+      // v2.5: the coach — Zuri itself shows each step (?training&bw&r=&n=); this page stays as the backup and the full list
+      // v2.6 (16 Oct, Jerry: "I think this should run on Feedback Studio. How else will you know about any issues"): Zuri
+      //       opens INSIDE Feedback Studio — talk, point, mark and screenshot around it, the coach inside it. "On its own" stays as a fallback.
+      const zuriHref = APP + withCode('?training&bw&r=' + encodeURIComponent(bme.role) + '&n=' + encodeURIComponent(bme.name));
+      const coachHref = FS + encodeURIComponent(zuriHref);
+      const appLink = role.app === 'no Zuri account'
+        ? `<p class="tip" style="margin:0 0 8px">📞 You play the customers by phone — no Zuri account needed. Your steps are all on this page.</p>`
+        : `<a class="big" id="bw-coach" style="display:block;text-align:center;text-decoration:none;margin:0 0 6px" href="${esc(coachHref)}" target="_blank" rel="noopener">▶ Open Zuri in Feedback Studio</a><p style="text-align:center;margin:0 0 6px;font-size:13px">Talk, point and take screenshots while you work — your steps show inside Zuri. <a href="${esc(zuriHref)}" target="_blank" rel="noopener">Open Zuri on its own</a></p><p style="text-align:center;margin:0 0 6px;font-size:13px">New? <a href="${esc(APP + withCode('?practice&role=callcenter&coach&local=1&today=1&play=bw-coach') + '#learn')}" target="_blank" rel="noopener">▶ Watch “Business Week: your coach” (2 min)</a></p>
+           <p class="tip" style="margin:0 0 10px">Your steps now show inside Zuri, one at a time. This page is the backup and the full list.</p>`;
+      const tag = (c) => (c.kind === 'scenario' ? ' · 🧠 real-world problem' : c.kind === 'scenario-call' ? ' · 📞 you are the caller' : '');
+      const after = (c) => { const p = pend[c.id]; const scen = c.kind === 'scenario';
+        return `<div class="what bw-after" data-after="${esc(c.id)}"><b>✅ Well done — ${scen ? 'three' : 'one'} quick question${scen ? 's' : ''}</b>
+          ${scen ? `<label for="said-${esc(c.id)}">What did you do?</label><textarea id="said-${esc(c.id)}" data-said="${esc(c.id)}" maxlength="200" placeholder="A few words, e.g. I found her by phone and made a job for Tech 1 (🎤 you can talk)">${esc(p.said || '')}</textarea>
+            ${c.end ? `<div class="part see" style="margin:10px 0 0"><b class="h">A good ending looks like…</b><p>${esc(c.end)}</p></div>` : ''}
+            <label>Did you end the same way?</label><div class="seg3">${SELF.map(([k, t]) => `<button type="button" data-self="${k}" data-id="${esc(c.id)}" class="${p.self === k ? 'on' : ''}" aria-pressed="${p.self === k}">${t}</button>`).join('')}</div>` : ''}
+          <label>How easy was that in Zuri?</label><div class="faces">${FACES.map(([v, f, t]) => `<button type="button" data-ease="${v}" data-id="${esc(c.id)}" class="${p.ease === v ? 'on' : ''}" aria-pressed="${p.ease === v}" aria-label="${v} — ${t}"><span>${f}</span>${t}</button>`).join('')}</div>
+          <div class="row2">${scen ? `<button type="button" class="save" data-save="${esc(c.id)}">Save</button>` : ''}<button type="button" data-skip="${esc(c.id)}">${scen ? 'Skip' : 'Skip this question'}</button><button type="button" data-unpend="${esc(c.id)}">↩ Not done yet</button></div></div>`; };
+      const body = (c) => {
+        const s = st[c.id]; let h = '';
+        if (c.kind === 'scenario') {
+          h += `<div class="part do"><b class="h">The situation</b><p>${esc(c.do)}</p></div>`;
+          if (c.hint) h += hints[c.id] ? `<div class="part see"><b class="h">💡 How to do it in Zuri</b><p>${esc(c.hint)}</p></div>` : `<button type="button" class="mini" data-hint="${esc(c.id)}">💡 Show me how</button>`;
+          if (s === 'done' && c.end && !pend[c.id]) h += `<div class="part see"><b class="h">A good ending looks like…</b><p>${esc(c.end)}</p></div>`;
+        } else if (c.kind === 'scenario-call') {
+          const say = asLines(c.say || c.lines), chk = asLines(c.check || c.end);
+          if (c.do) h += `<div class="part do"><b class="h">Do this</b><p>${esc(c.do)}</p>${c.where ? `<p class="tip">📍 ${esc(c.where)}</p>` : ''}</div>`;
+          if (say.length) h += `<div class="part do"><b class="h">📞 Say this (in your own words)</b>${say.map((l) => `<p class="say">“${esc(l)}”</p>`).join('')}</div>`;
+          if (chk.length) h += `<div class="part see"><b class="h">Check that…</b>${chk.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`;
+        } else {
+          h += `<div class="part do"><b class="h">Do this</b><p>${esc(c.do)}</p>${c.where ? `<p class="tip">📍 ${esc(c.where)}</p>` : ''}
+            ${c.copy ? `<div class="copy"><span>${esc(c.copy)}</span><button type="button" data-copy="${esc(c.id)}">Copy</button></div>` : ''}
+            ${c.file ? `<a class="open" href="${esc(c.file)}" download>⬇️ Download ${esc(String(c.file).split('/').pop())}</a>` : ''}</div>
+            ${c.end ? `<div class="part see"><b class="h">You should end with…</b><p>${esc(c.end)}</p></div>` : ''}`;
+        }
+        if (!open) return h + `<p class="tip">Ticking opens on day ${d.n}.</p>`;
+        if (pend[c.id]) return h + after(c);
+        return h + `<div class="ans" style="grid-template-columns:1fr 1fr"><button type="button" class="ok ${s === 'done' ? 'on' : ''}" data-done="${esc(c.id)}">✅ ${c.kind === 'scenario' ? 'Done — I handled it' : 'Done — I ended with this'}</button><button type="button" class="fail ${s === 'fail' ? 'on' : ''}" data-fail="${esc(c.id)}">❌ Problem</button></div>
+            <div class="what" data-what="${esc(c.id)}" hidden><textarea placeholder="What happened? What did you expect? (🎤 tap the microphone on your keyboard to talk)"></textarea><div class="row2"><button type="button" class="save" data-send="${esc(c.id)}">Send the problem</button></div></div>`;
+      };
+      const card = (c) => { const s = st[c.id], ex = expanded(c);
+        return `<div class="sx bwc ${ex ? '' : 'shut'}" data-c="${esc(c.id)}" style="${s === 'done' ? 'border-color:var(--ok)' : s === 'fail' ? 'border-color:var(--bad)' : ''}">
+          <div class="lbl"><span>⏰ ${esc(c.at || '')}${tag(c)}</span><span>${pend[c.id] ? '✅ one more tap' : s === 'done' ? '✅ done' : s === 'fail' ? '❌ problem sent' : c.id === cur && open ? '👉 now' : ''}</span></div>
+          <h2 class="bwh" data-tog="${esc(c.id)}" role="button" tabindex="0" aria-expanded="${ex}">${esc(c.t)}<span class="caret" aria-hidden="true">${ex ? '▴' : '▾'}</span></h2>
+          ${ex ? body(c) : ''}</div>`; };
+      $('#main').innerHTML = `
+        <div class="now" id="bw-day"><div class="lbl"><span>🏢 Business Week · day ${d.n} of ${bw.days.length}</span><span>${d.db === 'fresh' ? '🆕 FRESH company' : '📚 ongoing company'}</span></div>
+          ${appLink}
+          <h2>${esc(d.dow)} ${esc(new Date(d.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))} · ${esc(d.title)}</h2>
+          <div class="why">${esc(d.story)}</div><div class="why"><b>${esc(d.window)}</b> Kenya time · ${esc(when)}</div>
+          <div class="chips"><span class="chip coin" id="bw-pay" style="white-space:normal">${esc(payLine())}</span></div>
+          <div class="nav2"><button type="button" id="bw-prev" ${view <= 1 ? 'disabled' : ''}>← Day ${view - 1}</button><button type="button" id="bw-today">Today</button><button type="button" id="bw-next" ${view >= bw.days.length ? 'disabled' : ''}>Day ${view + 1} →</button></div></div>
+        <h3><span>${esc(role.label)} · ${mine.length} challenge${mine.length === 1 ? '' : 's'}</span><span>${done} done</span></h3>
+        ${mine.map(card).join('') || '<div class="card">Nothing for you this day.</div>'}
+        <div class="tell card"><textarea id="tell" placeholder="✍️ Tell Jerry and Claude anything about today: what was confusing, slow, or wrong"></textarea>
+          <div class="row"><button id="b-tell">Send</button><span style="font-size:12.5px;color:var(--faint)">Goes straight to Jerry and Claude, with your name.</span></div></div>
+        <p class="foot">Zuri Testers' List ${VERSION} · Business Week ${esc(bw.version)} · <button id="bw-who">Not ${esc(bme.name.split(' ')[0])}? Change</button> · <a href="?">The full Testers' List</a></p>`;
+      // the clock for each challenge starts when its card is first open on a day that can be ticked
+      if (open) { let ch = false; mine.forEach((c) => { if (expanded(c) && !st[c.id] && !seen[c.id]) { seen[c.id] = Date.now(); ch = true; } }); if (ch) set('bw_seen', seen); }
+      $('#bw-prev').onclick = () => { view = Math.max(1, view - 1); draw(); window.scrollTo(0, 0); };
+      $('#bw-next').onclick = () => { view = Math.min(bw.days.length, view + 1); draw(); window.scrollTo(0, 0); };
+      $('#bw-today').onclick = () => { view = Math.min(bw.days.length, Math.max(1, today)); draw(); window.scrollTo(0, 0); };
+      $$('[data-tog]').forEach((h) => { const t = () => { const id = h.dataset.tog; const c = mine.find((x) => x.id === id); if (!c || !open || pend[id]) return; if (expanded(c)) { exp.delete(id); shut.add(id); } else { exp.add(id); shut.delete(id); } draw(); };
+        h.onclick = t; h.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
+      $$('[data-copy]').forEach((b) => (b.onclick = () => { const c = mine.find((x) => x.id === b.dataset.copy); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(c.copy) : Promise.reject()).then(() => toast('Copied — paste it in Zuri.'), () => toast('Press and hold the words to copy them.')); }));
+      $$('[data-hint]').forEach((b) => (b.onclick = () => { hints[b.dataset.hint] = 1; set('bw_hint', hints); draw(); }));
+      const sendDone = async (id) => {
+        const p = pend[id]; if (!p) return; delete pend[id]; savePend(); exp.delete(id);
+        const ok = await bwLog('done', p.step, noteFor(p)); toast(ok ? 'Saved — asante!' : 'Saved on the phone — sends when you have signal.'); draw();
+      };
+      $$('[data-done]').forEach((b) => (b.onclick = async () => {
+        const id = b.dataset.done; const step = bwStep(d.n, bme.role, id);
+        if (st[id] === 'done') { delete st[id]; set('bw_state', st); delete seen[id]; set('bw_seen', seen); await bwLog('undone', step); toast('Unticked.'); draw(); return; }
+        st[id] = 'done'; set('bw_state', st);
+        const s = seen[id] ? Math.round((Date.now() - seen[id]) / 1000) : null;
+        pend[id] = { step, at: Date.now(), s: s != null && s >= 0 && s < 6 * 3600 ? s : null, hint: hints[id] ? 1 : 0, ease: null, self: null, said: '' }; savePend();
+        draw(); const a = $(`[data-after="${id}"]`); if (a) a.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }));
+      $$('[data-said]').forEach((t) => (t.oninput = () => { const p = pend[t.dataset.said]; if (p) { p.said = t.value.slice(0, 200); savePend(); } }));
+      $$('[data-self]').forEach((b) => (b.onclick = () => { const p = pend[b.dataset.id]; if (!p) return; p.self = b.dataset.self; savePend(); draw(); }));
+      $$('[data-ease]').forEach((b) => (b.onclick = () => { const id = b.dataset.id; const p = pend[id]; if (!p) return; p.ease = +b.dataset.ease; savePend();
+        const c = mine.find((x) => x.id === id); if (c && c.kind === 'scenario') { draw(); const s2 = $(`[data-save="${id}"]`); if (s2) s2.focus(); } else sendDone(id); }));
+      $$('[data-save]').forEach((b) => (b.onclick = () => { const id = b.dataset.save; const p = pend[id]; if (!p) return; if (!p.self && !confirm('Save without saying if you ended the same way?')) return; sendDone(id); }));
+      $$('[data-skip]').forEach((b) => (b.onclick = () => sendDone(b.dataset.skip)));
+      $$('[data-unpend]').forEach((b) => (b.onclick = () => { const id = b.dataset.unpend; delete pend[id]; savePend(); delete st[id]; set('bw_state', st); draw(); }));
+      $$('[data-fail]').forEach((b) => (b.onclick = () => { const w = $(`[data-what="${b.dataset.fail}"]`); w.hidden = !w.hidden; if (!w.hidden) $('textarea', w).focus(); }));
+      $$('[data-send]').forEach((b) => (b.onclick = async () => {
+        const id = b.dataset.send; const c = mine.find((x) => x.id === id); const t = $(`[data-what="${id}"] textarea`).value.trim();
+        if (!t) return toast('Write a few words first.');
+        st[id] = 'fail'; set('bw_state', st);
+        const ok = await bwLog('note', bwStep(d.n, bme.role, id), ('❌ ' + c.t + ' — ' + t).slice(0, 1000));
+        toast(ok ? 'Sent — thank you! Jerry checks it tonight.' : 'Saved — sends when you have signal.'); draw();
+      }));
+      $('#b-tell').onclick = async () => { const box = $('#tell'); if (!box) return; const t = box.value.trim(); if (!t) return toast('Write something first.'); const ok = await bwLog('note', bwStep(d.n, bme.role, 'tell'), t.slice(0, 1000)); if (box.isConnected) box.value = ''; toast(ok ? 'Sent — thank you!' : 'Saved — sends when you have signal.'); };
+      $('#bw-who').onclick = () => { if (confirm('Change your name or role? Your ticks stay on this phone.')) { localStorage.removeItem('zt_bw_me'); location.href = location.pathname + '?bw'; } };
+    };
+    draw();
+    // the coach in Zuri ticks the same zt_bw_state: coming back to this tab shows its ticks
+    document.addEventListener('visibilitychange', () => { if (document.hidden || $('[data-after] textarea:focus') || $('[data-what]:not([hidden])')) return; const fresh = get('bw_state', {}); Object.keys(st).forEach((k) => { if (!(k in fresh) && !pend[k]) delete st[k]; }); Object.assign(st, fresh); draw(); });
+    if (!get('bw_hello', false)) bwLog('hello', bwStep(Math.max(0, today), bme.role, 'start')).then((ok) => ok && set('bw_hello', true));
+    flush();
+  }
+  function bwWho(bw, RL) {
+    $('#main').innerHTML = `<div class="card"><h2 style="margin:0 0 4px">Karibu to Business Week!</h2>
+      <p style="color:var(--soft);margin:0 0 8px">For 7 days you run a pretend Zuri Fiber together. Each day you get your own challenges. Type your name (as in your Zuri account) and pick your role for the week.</p>
+      <label>Your name</label><input id="w-name" placeholder="e.g. Mary Wanjiku" autocomplete="name">
+      <label>Your role this week</label><div class="seg" id="w-role">${bw.roles.map((r) => `<button type="button" data-role="${esc(r.id)}">${esc(r.label)}</button>`).join('')}</div>
+      <button class="big" id="w-go">Show my challenges →</button></div>`;
+    let pickR = null;
+    $$('#w-role button').forEach((b) => (b.onclick = () => { pickR = b.dataset.role; $$('#w-role button').forEach((x) => x.classList.toggle('on', x === b)); }));
+    $('#w-go').onclick = () => { const name = $('#w-name').value.trim(); if (!name) return toast('Type your name first.'); if (!pickR) return toast('Pick your role.'); set('bw_me', { name, role: pickR }); bwMain(); };
+  }
+
+  // ---------- the board's 🏢 Business Week part (partner signed in) ----------
+  // v2.5 helpers: a done row's note may be the coach's JSON ({"v":1,"s":…,"ease":…}); older rows have plain text or nothing.
+  const bwJ = (x) => { if (typeof x !== 'string' || x.trim()[0] !== '{') return null; try { const o = JSON.parse(x); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
+  const appOf = (v) => ((/app (v\d+(?:\.\d+)*)/.exec(String(v || '')) || [])[1] || null);
+  const vNum = (v) => String(v || '').replace(/^v/, '').split('.').map((x) => +x || 0);
+  const vCmp = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+  const median = (a) => { const b = a.filter((x) => Number.isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  const mean = (a) => { const b = a.filter((x) => Number.isFinite(x)); return b.length ? b.reduce((t, x) => t + x, 0) / b.length : null; };
+  const fmtS = (s) => (s == null ? '–' : s < 60 ? Math.round(s) + 's' : mmss(Math.round(s)));
+  const num = (x, lo, hi) => (typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi ? x : null);
+  const featList = (f) => { if (!f) return []; if (Array.isArray(f)) return f.map((x) => (typeof x === 'string' ? { tag: x, name: x } : x && (x.tag || x.id) ? { tag: String(x.tag || x.id), name: String(x.name || x.t || x.tag || x.id) } : null)).filter(Boolean);
+    return typeof f === 'object' ? Object.entries(f).map(([tag, name]) => ({ tag, name: typeof name === 'string' ? name : (name && (name.name || name.t)) || tag })) : []; };
+  const normRoute = (r) => String(r || '').trim().replace(/^#\/?/, '').replace(/\/+$/, '');
+
+  async function boardBW(ok, log) {
+    const bw = await bwLoad(); if (!bw) return { html: '', wire: null };
+    const rows = log.filter((r) => String(r.step).startsWith('bw:')).slice().reverse();          // oldest first
+    if (!rows.length && dayNo(bw, kenyaDay()) < -3) return { html: '', wire: null };
+    const RL = Object.fromEntries(bw.roles.map((r) => [r.id, r]));
+    const CH = {}; bw.days.forEach((d) => d.ch.forEach((c) => (CH[c.id] = { ...c, n: d.n })));
+    const low = (x) => String(x || '').trim().toLowerCase();
+    const P = {};                                                                            // name|bwrole → person
+    const person = (name, role) => (P[low(name) + '|' + role] = P[low(name) + '|' + role] || { name, role, days: {}, probs: [], tells: [], last: null, doneRow: {}, stuck: [] });
+    rows.forEach((r) => {
+      const s = bwParse(r.step); if (!s || !RL[s.role]) return;
+      const p = person(r.tester, s.role); p.last = r.at;
+      const day = (p.days[s.n] = p.days[s.n] || { done: new Set(), probs: 0 });
+      if (r.kind === 'done' && CH[s.id]) { day.done.add(s.id); p.doneRow[s.id] = { ...r, j: bwJ(r.note), n: s.n, app: appOf(r.version) }; }   // the latest ✅ carries the measures
+      if (r.kind === 'undone') { day.done.delete(s.id); delete p.doneRow[s.id]; }
+      if (r.kind === 'note' && CH[s.id]) { p.probs.push({ ...r, cid: s.id, n: s.n }); day.probs++; }
+      if (r.kind === 'note' && s.id === 'tell') p.tells.push({ ...r, n: s.n });
+    });
+    // v2.5 · 'auto:' rows (the coach's 🆘 stuck and screen coverage) — measures only: never problems, never pay
+    const autos = log.filter((r) => String(r.step).startsWith('auto:'));
+    const whoOf = (r) => { const ps = Object.values(P).filter((p) => low(p.name) === low(r.tester)); return ps.find((p) => RL[p.role].log === r.role) || ps[0] || null; };
+    const chOf = (cid) => (CH[cid] ? cid : Object.keys(CH).find((k) => cid && k.startsWith(cid)) || null);
+    const stuckAll = [];
+    autos.filter((r) => String(r.step).startsWith('auto:stuck:')).forEach((r) => { const cid = chOf(String(r.step).slice(11)); if (!cid) return; const x = { cid, n: CH[cid].n, at: r.at, note: r.note, who: whoOf(r) }; stuckAll.push(x); if (x.who) x.who.stuck.push(x); });
+    const q = async (t, fn) => { try { const x = await fn(ok.a.from(t)); return x.error ? { err: x.error, data: [] } : { data: x.data || [] }; } catch (e) { return { err: e, data: [] }; } };
+    const since = new Date(Date.parse(bw.start + 'T00:00:00+03:00') - 864e5).toISOString();
+    const [CF, PY, PR, TK, EV, EX, PA, CC, CU] = await Promise.all([
+      q('test_confirmed', (t) => t.select('*').order('at', { ascending: false }).limit(5000)),
+      q('test_payments', (t) => t.select('*').order('at', { ascending: false }).limit(2000)),
+      q('profiles', (t) => t.select('id,full_name,role,active')),
+      q('tickets', (t) => t.select('opened_by,opened_at').gte('opened_at', since).limit(5000)),
+      q('ticket_events', (t) => t.select('by,at').gte('at', since).limit(10000)),
+      q('expenses', (t) => t.select('created_by,created_at').gte('created_at', since).limit(5000)),
+      q('payments', (t) => t.select('created_by,created_at').gte('created_at', since).limit(5000)),
+      q('cash_counts', (t) => t.select('created_by,created_at').gte('created_at', since).limit(2000)),
+      q('customers', (t) => t.select('created_by,created_at').gte('created_at', since).limit(5000)),
+    ]);
+    // What each person actually did in Zuri, per Kenya day (evidence for "a day with real activity")
+    const kday = (t) => new Date(Date.parse(t) + 3 * 3600e3).toISOString().slice(0, 10);
+    const acts = {}; const addA = (id, t) => { if (!id || !t) return; const n = dayNo(bw, kday(t)); if (n < 1 || n > bw.days.length) return; acts[id] = acts[id] || {}; acts[id][n] = (acts[id][n] || 0) + 1; };
+    TK.data.forEach((r) => addA(r.opened_by, r.opened_at)); EV.data.forEach((r) => addA(r.by, r.at)); EX.data.forEach((r) => addA(r.created_by, r.created_at));
+    PA.data.forEach((r) => addA(r.created_by, r.created_at)); CC.data.forEach((r) => addA(r.created_by, r.created_at)); CU.data.forEach((r) => addA(r.created_by, r.created_at));
+    const profFor = (name) => { const ex = PR.data.filter((x) => low(x.full_name) === low(name)); if (ex.length === 1) return ex[0]; const f = low(name).split(' ')[0]; const m = PR.data.filter((x) => low(x.full_name).split(' ')[0] === f); return m.length === 1 ? m[0] : null; };
+    const conf = {}; CF.data.forEach((r) => { const k = low(r.tester) + '|' + r.step; if (!conf[k]) conf[k] = r; });  // newest first
+    const order = bw.roles.map((r) => r.id);
+    // the measures of one set of ✅ rows (a person's day, a person's week, one challenge)
+    const measure = (drs, stuck) => {
+      const js = drs.map((x) => x.j || {});
+      const scen = drs.filter((x) => CH[x.cid || x._cid] && CH[x.cid || x._cid].kind === 'scenario');
+      return { secs: median(js.map((j) => num(j.s, 0, 6 * 3600))), ease: mean(js.map((j) => num(j.ease, 1, 5))), easeN: js.filter((j) => num(j.ease, 1, 5) != null).length,
+        hints: js.filter((j) => j.hint === 1 || j.hint === true).length, stuck: stuck.length,
+        scen: scen.map((x) => ({ cid: x._cid, self: ['yes', 'partly', 'no'].includes(x.j && x.j.self) ? x.j.self : null, said: x.j && typeof x.j.said === 'string' ? x.j.said : '' })) };
+    };
+    const list = Object.values(P).sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role) || a.name.localeCompare(b.name)).map((p) => {
+      const prof = p.role === 'V' ? null : profFor(p.name);
+      const drAll = Object.entries(p.doneRow).map(([cid, x]) => ({ ...x, _cid: cid }));
+      let worked = 0, cprobs = 0; const cells = [];
+      for (let n = 1; n <= bw.days.length; n++) {
+        const d = p.days[n] || { done: new Set(), probs: 0 }; const a = prof ? (acts[prof.id] || {})[n] || 0 : null;
+        const cp = p.probs.filter((x) => x.n === n && conf[low(p.name) + '|bw:' + x.cid] && conf[low(p.name) + '|bw:' + x.cid].status === 'confirmed').length;
+        const w = d.done.size >= bw.pay.min_done_for_day; if (w) worked++; cprobs += Math.min(bw.pay.problems_cap_day, cp);
+        cells.push({ n, done: d.done.size, total: bw.days[n - 1].ch.filter((c) => c.role === p.role).length, probs: d.probs, cp, acts: a, worked: w, m: measure(drAll.filter((x) => x.n === n), p.stuck.filter((x) => x.n === n)) });
+      }
+      const earned = worked * bw.pay.day + cprobs * bw.pay.problem;
+      const pays = PY.data.filter((x) => low(x.tester) === low(p.name) && /^Business Week/i.test(x.note || ''));
+      const paid = pays.reduce((t, x) => t + Number(x.amount || 0), 0);
+      return { ...p, prof, cells, worked, cprobs, earned, paid, owed: Math.max(0, earned - paid), pays, drAll, wk: measure(drAll, p.stuck) };
+    });
+    const today = dayNo(bw, kenyaDay());
+    const kes = (x) => 'KES ' + Number(x || 0).toLocaleString('en-GB');
+    const missing = CF.err && isMissing(CF.err);
+    const payText = list.map((p) => `${p.name} (${RL[p.role].short}): ${p.worked} day${p.worked === 1 ? '' : 's'} × ${bw.pay.day} + ${p.cprobs} problem${p.cprobs === 1 ? '' : 's'} × ${bw.pay.problem} = ${kes(p.earned)} · paid ${kes(p.paid)} · owed ${kes(p.owed)}`).join('\n');
+    const probs = list.flatMap((p) => p.probs.map((x) => ({ ...x, p }))).sort((a, b) => (a.at < b.at ? 1 : -1));
+
+    // ---- v2.5 · 🔎 How hard is each step: where Zuri is NOT intuitive yet ----
+    const H = {}; const hOf = (cid) => (H[cid] = H[cid] || { cid, c: CH[cid], done: 0, eases: [], secs: [], stuck: 0, probs: 0, hitN: 0, miss: 0, hints: 0, self: { yes: 0, partly: 0, no: 0 }, who: [] });
+    list.forEach((p) => {
+      p.drAll.forEach((x) => { const h = hOf(x._cid); const j = x.j || {}; h.done++; const e = num(j.ease, 1, 5), s = num(j.s, 0, 6 * 3600);
+        if (e != null) h.eases.push(e); if (s != null) h.secs.push(s); if (j.hit === 0 || j.hit === 1) { h.hitN++; if (j.hit === 0) h.miss++; } if (j.hint === 1 || j.hint === true) h.hints++;
+        if (['yes', 'partly', 'no'].includes(j.self)) h.self[j.self]++;
+        h.who.push({ name: p.name, role: p.role, ease: e, s, self: j.self || null, said: typeof j.said === 'string' ? j.said : '', hit: j.hit, app: x.app }); });
+      p.probs.forEach((x) => { const h = hOf(x.cid); h.probs++; h.who.push({ name: p.name, role: p.role, prob: x.note }); });
+    });
+    stuckAll.forEach((x) => { const h = hOf(x.cid); h.stuck++; h.who.push({ name: x.who ? x.who.name : '?', role: x.who ? x.who.role : '', stuck: x.note }); });
+    const allMed = median(Object.values(H).map((h) => median(h.secs)).filter((x) => x != null)) || null;
+    const hard = Object.values(H).filter((h) => h.c).map((h) => {
+      const ease = mean(h.eases), med = median(h.secs), missR = h.hitN ? h.miss / h.hitN : 0;
+      const score = (ease != null ? (5 - ease) * 1.5 : 0) + h.stuck * 1.5 + h.probs * 1.5 + missR * 3 + (med != null && allMed ? Math.min(3, Math.max(0, med / allMed - 1)) : 0) + (h.self.no + h.self.partly * 0.5);
+      return { ...h, ease, med, missR, score };
+    }).filter((h) => h.score > 0 || h.eases.length);
+    const HSORT = { all: ['Hardest overall', (a, b) => b.score - a.score], ease: ['Lowest ease', (a, b) => (a.ease ?? 9) - (b.ease ?? 9) || b.score - a.score], stuck: ['Most 🆘 stuck', (a, b) => b.stuck - a.stuck || b.score - a.score],
+      time: ['Longest time', (a, b) => (b.med ?? -1) - (a.med ?? -1)], probs: ['Most ❌ problems', (a, b) => b.probs - a.probs || b.score - a.score], miss: ['Missed the screen', (a, b) => b.missR - a.missR || b.miss - a.miss] };
+    const SELFT = { yes: '✅ yes', partly: '〰️ partly', no: '✖ no' };
+    const hardRow = (h, i) => { const c = h.c;
+      const chips = [h.ease != null ? `<span class="flag ${h.ease < 2.5 ? '' : h.ease < 3.5 ? 'amber' : 'ok'}" title="Average ease, 1 = very hard … 5 = very easy">😊 ${h.ease.toFixed(1)} <small>(${h.eases.length})</small></span>` : '',
+        h.stuck ? `<span class="flag">🆘 ${h.stuck} stuck</span>` : '', h.med != null ? `<span class="flag ${allMed && h.med > allMed * 2 ? 'amber' : 'ok'}" title="Median time">⏱ ${fmtS(h.med)}</span>` : '',
+        h.probs ? `<span class="flag">❌ ${h.probs}</span>` : '', h.miss ? `<span class="flag amber" title="Ticked done without reaching the screen it is on">🧭 missed ${h.miss}/${h.hitN}</span>` : '',
+        h.hints ? `<span class="flag amber">💡 ${h.hints} hint${h.hints === 1 ? '' : 's'}</span>` : '', (h.self.yes + h.self.partly + h.self.no) ? `<span class="flag ${h.self.no ? '' : h.self.partly ? 'amber' : 'ok'}">🧠 ${h.self.yes}✓ ${h.self.partly}〰 ${h.self.no}✖</span>` : ''].join('');
+      return `<li><details><summary><span class="hn">${i + 1}</span><span class="ht"><b>${esc(c.t)}</b><span class="hm">Day ${c.n} · ${esc((RL[c.role] || {}).short || c.role)} · ${esc(c.at || '')}${c.route ? ' · 📍 ' + esc(c.route) : ''} · ${h.done} done</span><span class="hc">${chips}</span></span></summary>
+        <div class="hd">${h.who.map((w) => `<div><b>${esc(w.name)}</b> ${w.prob != null ? `❌ ${esc(w.prob)}` : w.stuck != null ? `🆘 stuck <span style="color:var(--faint)">${esc(w.stuck || '')}</span>` : `${w.ease != null ? '😊 ' + w.ease : ''} ${w.s != null ? '⏱ ' + fmtS(w.s) : ''} ${w.hit === 0 ? '🧭 not on the screen' : ''} ${w.self ? SELFT[w.self] || '' : ''}${w.said ? ` — “${esc(w.said)}”` : ''}${w.app ? ` <span style="color:var(--faint)">· app ${esc(w.app)}</span>` : ''}`}</div>`).join('')}
+          ${c.end ? `<div style="color:var(--faint);margin-top:4px">Expected: ${esc(c.end)}</div>` : ''}</div></details></li>`; };
+    const hardList = (key, all) => { const s = hard.slice().sort(HSORT[key][1]); return (all ? s : s.slice(0, 12)).map(hardRow).join('') || '<li style="list-style:none;color:var(--faint)">No measures yet — they come in as testers tick ✅ (in Zuri with the coach, or on their page) and rate how easy it was.</li>'; };
+
+    // ---- v2.5 · 🧪 Is everything tested (features × app version, screens visited) ----
+    const curApp = (await appVersion()) || Object.values(P).flatMap((p) => Object.values(p.doneRow).map((x) => x.app)).filter(Boolean).sort(vCmp).pop() || null;
+    const feats = featList(bw.feats);
+    const fv = {};                                                                           // feature tag → Set of app versions it passed on
+    list.forEach((p) => p.drAll.forEach((x) => { const c = CH[x._cid]; asLines(c && c.feat).forEach((t) => { (fv[t] = fv[t] || new Set()).add(x.app || '?'); }); }));
+    const fStat = feats.map((f) => { const vs = fv[f.tag] ? [...fv[f.tag]] : []; const known = vs.filter((v) => v !== '?').sort(vCmp);
+      return { ...f, vs, st: curApp && vs.includes(curApp) ? 'ok' : vs.length ? 'old' : 'never', last: known.pop() || (vs.length ? 'an unknown version' : null) }; });
+    const rv = {};                                                                           // route → Set of app versions it was seen on
+    const addR = (r, v) => { r = normRoute(r); if (!r) return; (rv[r] = rv[r] || new Set()).add(v || '?'); };
+    autos.filter((r) => r.step === 'auto:cover').forEach((r) => { const s = String(r.note || ''); const i = s.indexOf('|'); const v = appOf(i >= 0 ? s.slice(0, i) : '') || appOf(r.version); (i >= 0 ? s.slice(i + 1) : s).split(',').forEach((x) => addR(x, v)); });
+    list.forEach((p) => p.drAll.forEach((x) => { const pp = x.j && typeof x.j.p === 'string' ? x.j.p : ''; pp.split('>').forEach((y) => addR(y, x.app)); }));
+    const routes = Array.isArray(bw.routes) ? [...new Set(bw.routes.map(normRoute).filter(Boolean))] : [];
+    const seenOn = (R) => { const out = new Set(); Object.entries(rv).forEach(([r, vs]) => { if (r === R || (!R.includes(':') && r.startsWith(R + '/'))) vs.forEach((v) => out.add(v)); }); return [...out]; };
+    const rStat = routes.map((R) => { const vs = seenOn(R); const known = vs.filter((v) => v !== '?').sort(vCmp); return { tag: R, vs, st: curApp && vs.includes(curApp) ? 'ok' : vs.length ? 'old' : 'never', last: known.pop() || (vs.length ? 'an unknown version' : null) }; });
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const covBlock = (title, items, nameOf) => { if (!items.length) return ''; const k = { ok: 0, old: 0, never: 0 }; items.forEach((x) => k[x.st]++);
+      return `<div class="cov"><div class="covh"><b>${title}</b><span><b>${pct(k.ok, items.length)}%</b> on app ${esc(curApp || '?')} · ${k.ok} of ${items.length}</span></div>
+        <div class="stack" role="img" aria-label="${k.ok} tested on the current app, ${k.old} only on older versions, ${k.never} never"><i class="ok" style="width:${pct(k.ok, items.length)}%"></i><i class="old" style="width:${pct(k.old, items.length)}%"></i></div>
+        <div class="covk"><span><i class="ok"></i>${k.ok} tested on ${esc(curApp || 'this app')}</span><span><i class="old"></i>${k.old} need a re-check</span><span><i></i>${k.never} never</span></div>
+        ${k.never ? `<details><summary>⬜ Never tested (${k.never})</summary><div class="tags">${items.filter((x) => x.st === 'never').map((x) => `<span class="pill" title="${esc(x.tag)}">${esc(nameOf(x))}</span>`).join('')}</div></details>` : ''}
+        ${k.old ? `<details><summary>🔁 Needs re-check on ${esc(curApp || 'the new app')} (${k.old})</summary><div class="tags">${items.filter((x) => x.st === 'old').map((x) => `<span class="pill" title="last passed on ${esc(x.last)}">${esc(nameOf(x))} · <small>${esc(x.last)}</small></span>`).join('')}</div></details>` : ''}</div>`; };
+    const byVer = {}; list.forEach((p) => p.drAll.forEach((x) => { const v = x.app || '?'; const b = (byVer[v] = byVer[v] || { ticks: 0, feats: new Set(), people: new Set() }); b.ticks++; b.people.add(p.name); asLines(CH[x._cid] && CH[x._cid].feat).forEach((t) => b.feats.add(t)); }));
+    Object.entries(rv).forEach(([, vs]) => vs.forEach((v) => (byVer[v] = byVer[v] || { ticks: 0, feats: new Set(), people: new Set() })));
+    const verRows = Object.keys(byVer).sort((a, b) => (a === '?' ? 1 : b === '?' ? -1 : vCmp(b, a)));
+    const covHtml = feats.length || routes.length ? `<h3><span>🧪 Is everything tested</span><span>app ${esc(curApp || '?')}</span></h3>
+      <div class="card">${covBlock('Features', fStat, (x) => x.name)}${covBlock('Screens visited', rStat, (x) => x.tag)}
+        ${verRows.length ? `<details><summary>By app version</summary><table><tr><th>App</th><th>✅ ticks</th><th>Features</th><th>Screens</th><th>People</th></tr>${verRows.map((v) => `<tr><td>${v === '?' ? 'unknown' : esc(v)}${v === curApp ? ' <span class="pill ok">now</span>' : ''}</td><td>${byVer[v].ticks}</td><td>${byVer[v].feats.size}</td><td>${Object.values(rv).filter((s) => s.has(v)).length}</td><td>${byVer[v].people.size}</td></tr>`).join('')}</table></details>` : ''}
+        <p style="font-size:12.5px;color:var(--faint);margin:6px 0 0">A feature counts when someone ticked ✅ a challenge that uses it. A pass on an older app version shows as “needs re-check”: every update restarts the testing. Screens come from where the coach saw testers go.</p></div>` : '';
+
+    // ---- v2.5 · 🌱 How each tester is doing (kind words — a guide for helping, not a ranking) ----
+    const skillOf = (p) => { const w = p.wk; const upto = Math.max(1, Math.min(bw.days.length, Math.max(today, ...p.cells.filter((c) => c.done || c.probs).map((c) => c.n)))); const given = bw.days.slice(0, upto).flatMap((d) => d.ch.filter((c) => c.role === p.role && c.kind === 'scenario')).length;
+      const solved = w.scen.reduce((t, x) => t + (x.self === 'yes' ? 1 : x.self === 'partly' ? 0.5 : 0), 0);
+      const help = [...new Set([...w.scen.filter((x) => x.self === 'no' || x.self === 'partly').map((x) => CH[x.cid].t.replace(/^🧠\s*Real-world problem:\s*/i, '')),
+        ...p.drAll.filter((x) => x.j && num(x.j.ease, 1, 5) != null && x.j.ease <= 2).map((x) => CH[x._cid].t), ...p.stuck.map((x) => CH[x.cid].t)])].slice(0, 3);
+      const any = p.drAll.length || p.stuck.length;
+      const word = !any ? '🌱 Just starting' : !help.length ? '🌟 Doing well' : solved >= Math.max(1, w.scen.length) * 0.75 && (w.ease == null || w.ease >= 3.5) ? '🌟 Doing well' : '🙂 Getting there';
+      return { given, solved, help, word }; };
+    const skillHtml = list.length ? `<h3><span>🌱 How each tester is doing</span><span></span></h3><div class="card">${list.map((p) => { const w = p.wk, k = skillOf(p);
+      return `<div class="tcard"><h4>${esc(p.name)} <span style="color:var(--faint);font-weight:600;font-size:13px">· ${esc(RL[p.role].short)}</span> <span class="pill ${k.word.startsWith('🌟') ? 'ok' : ''}">${k.word}</span></h4>
+        <div class="kv"><b>🧠 Real-world problems</b><span>${w.scen.length ? `${k.solved} solved of ${w.scen.length} tried` : 'none tried yet'}${k.given ? ` · ${k.given} given so far` : ''}</span>
+          <b>💡 Hints used</b><span>${w.hints}</span><b>😊 Ease</b><span>${w.ease != null ? w.ease.toFixed(1) + ' of 5' : '–'}</span><b>⏱ Typical time</b><span>${fmtS(w.secs)} a challenge</span>${w.stuck ? `<b>🆘 Asked for help</b><span>${w.stuck}×</span>` : ''}</div>
+        ${k.help.length ? `<p style="margin:6px 0 0;font-size:13.5px">Could use a hand with: ${k.help.map(esc).join(' · ')}</p>` : ''}
+        <details><summary>Day by day</summary><div class="scroll-x"><table class="dd"><tr><th>Day</th><th>✅</th><th>❌</th><th>⏱</th><th>😊</th><th>💡</th><th>🆘</th><th>🧠 Real-world problem</th></tr>${p.cells.filter((c) => c.done || c.probs || c.m.stuck).map((c) => `<tr><td>D${c.n}</td><td>${c.done}/${c.total}</td><td>${c.probs || ''}</td><td>${fmtS(c.m.secs)}</td><td>${c.m.ease != null ? c.m.ease.toFixed(1) : '–'}</td><td>${c.m.hints || ''}</td><td>${c.m.stuck || ''}</td>
+          <td>${c.m.scen.map((x) => `<details class="said"><summary>${x.self ? SELFT[x.self] : '· no answer'} · ${esc(CH[x.cid].t.replace(/^🧠\s*Real-world problem:\s*/i, ''))}</summary>${x.said ? '“' + esc(x.said) + '”' : '<span style="color:var(--faint)">Nothing written.</span>'}</details>`).join('') || ''}</td></tr>`).join('') || '<tr><td colspan="8" style="color:var(--faint)">Nothing yet.</td></tr>'}</table></div></details></div>`; }).join('')}
+      <p style="font-size:12.5px;color:var(--faint);margin:6px 0 0">Solved: “Did you end the same way?” yes = 1, partly = ½ (their own answer). Ease is their 1–5 face after each ✅. Use it to see who to sit with, not to rank people.</p></div>` : '';
+
+    const html = `
+      <details open id="bw-board"><summary style="cursor:pointer;list-style:none"><h3 style="margin-top:4px"><span>🏢 Business Week · ${today < 1 ? 'starts ' + esc(bw.start) : today > bw.days.length ? 'finished' : 'day ' + today + ' of ' + bw.days.length}</span><span>${list.length} people</span></h3></summary>
+      ${missing ? '<div class="banner">⚙️ Confirming problems and “Mark paid” need <b>supabase/24_test_scripts.sql</b> on the training copy.</div>' : ''}
+      <div class="hard card" id="bw-hard-card"><div class="hardh"><h2>🔎 How hard is each step</h2><span>${hard.length} measured</span></div>
+        <p class="hsub">Where Zuri is <b>not easy yet</b>: low ease (1–5 faces), 🆘 stuck, slow, ❌ problems, 🧭 done away from the right screen. Fix from the top.</p>
+        <div class="hsort" role="group" aria-label="Sort by">${Object.entries(HSORT).map(([k, [t]], i) => `<button type="button" data-hsort="${k}" class="${i ? '' : 'on'}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+        <ol class="hlist" id="bw-hard">${hardList('all', false)}</ol>
+        ${hard.length > 12 ? `<button class="mini" id="bw-hard-all">Show all ${hard.length}</button>` : ''}</div>
+      <div class="card scroll-x"><table class="grid" id="bw-grid"><tr><th style="text-align:left">Person</th>${bw.days.map((d) => `<th title="${esc(d.title)}">D${d.n}</th>`).join('')}<th>KES</th></tr>
+        ${list.map((p) => `<tr><td class="s" style="white-space:normal;min-width:120px"><b>${esc(p.name)}</b><br><span style="color:var(--faint)">${esc(RL[p.role].short)}${p.role !== 'V' && !p.prof ? ' · no Zuri account matched' : ''}</span></td>
+          ${p.cells.map((c) => `<td style="text-align:center;padding:3px;border-radius:6px;background:${c.worked ? 'var(--ok-soft)' : c.done ? 'var(--amber-soft)' : 'transparent'}" title="Day ${c.n}: ${c.done}/${c.total} done · ${c.probs} problem(s), ${c.cp} confirmed${c.acts != null ? ' · ' + c.acts + ' things done in Zuri' : ''}${c.m.secs != null ? ' · median ' + fmtS(c.m.secs) + ' a challenge' : ''}${c.m.ease != null ? ' · ease ' + c.m.ease.toFixed(1) : ''}${c.m.hints ? ' · ' + c.m.hints + ' hint(s)' : ''}${c.m.stuck ? ' · stuck ' + c.m.stuck + '×' : ''}">${c.done}/${c.total}${c.probs ? `<br><span style="color:var(--bad)">❌${c.probs}</span>` : ''}${c.acts != null ? `<br><span style="color:var(--faint)">⚙️${c.acts}</span>` : ''}${c.m.ease != null ? `<br><span>😊${c.m.ease.toFixed(1)}</span>` : ''}${c.m.secs != null ? `<br><span style="color:var(--faint)">⏱${fmtS(c.m.secs)}</span>` : ''}${c.m.stuck ? `<br><span style="color:var(--bad)">🆘${c.m.stuck}</span>` : ''}${c.m.scen.length ? `<br><span>🧠${c.m.scen.map((x) => (x.self === 'yes' ? '✓' : x.self === 'partly' ? '〰' : x.self === 'no' ? '✖' : '·')).join('')}</span>` : ''}</td>`).join('')}
+          <td style="text-align:right;white-space:nowrap"><b>${kes(p.earned)}</b><br><span style="color:var(--faint)">paid ${kes(p.paid)}</span>${p.owed ? `<br><button class="mini go" data-bwpay="${esc(low(p.name) + '|' + p.role)}">💵 Mark paid</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="${bw.days.length + 2}" style="color:var(--faint)">Nobody has opened Business Week yet. Their link: testers/?bw&code=${esc(bw.code)}</td></tr>`}</table>
+        <p style="font-size:12.5px;color:var(--faint);margin:6px 0 0">Each square: challenges done / given · ❌ problems sent · ⚙️ things they really did in Zuri that day (jobs, notes, money, counts, customers) · 😊 average ease (1–5) · ⏱ median time a challenge · 🆘 stuck · 🧠 real-world problems (✓ yes · 〰 partly · ✖ no). Green = a paid day (${bw.pay.min_done_for_day}+ done). KES = paid days × ${bw.pay.day} + confirmed problems × ${bw.pay.problem} (max ${bw.pay.problems_cap_day} a day). A green square with ⚙️0 is worth a look before paying.</p>
+        <button class="mini" id="bw-copypay">📋 Copy the pay list</button></div>
+      ${covHtml}
+      ${skillHtml}
+      <h3><span>❌ Business Week problems</span><span>${probs.length}</span></h3>
+      <div class="card">${probs.map((x) => { const c = CH[x.cid] || {}; const k = low(x.p.name) + '|bw:' + x.cid; const cf = conf[k];
+        return `<div class="red" data-bwprob="${esc(x.cid)}" data-who="${esc(low(x.p.name) + '|' + x.p.role)}"><b>Day ${x.n} · ${esc(x.p.name)} (${esc(RL[x.p.role].short)}) · ${esc(c.at || '')} ${esc(c.t || x.cid)}</b><div>${esc(x.note || '')}</div><div style="color:var(--faint);font-size:12px">${esc(fmtWhen(x.at))} · expected: ${esc(c.end || '')}</div>
+          <div>${cf ? (cf.status === 'confirmed' ? `<span class="flag ok">✔ Real problem · ${esc(cf.by_who || '')}</span>` : `<span class="flag amber">Not a problem · ${esc(cf.by_who || '')}</span>`) : '<span class="flag amber">not checked yet</span>'}
+          <button class="mini go" data-bwconf="confirmed">✔ Real problem</button><button class="mini" data-bwconf="rejected">✖ Not a problem</button></div></div>`; }).join('') || '<div style="color:var(--faint)">No problems reported yet.</div>'}</div>
+      ${list.some((p) => p.tells.length) ? `<h3><span>✍️ Business Week notes</span><span></span></h3><div class="card">${list.flatMap((p) => p.tells.map((t) => ({ ...t, p }))).sort((a, b) => (a.at < b.at ? 1 : -1)).map((t) => `<div class="row" style="cursor:default;align-items:flex-start"><div style="flex:1"><div>${esc(t.note)}</div><div class="m" style="white-space:normal">${esc(t.p.name)} · ${esc(RL[t.p.role].short)} · day ${t.n} · ${esc(fmtWhen(t.at))}</div></div></div>`).join('')}</div>` : ''}
+      </details>`;
+    const wire = () => {
+      const by = ok.p.full_name || 'Jerry';
+      const find = (key) => list.find((p) => low(p.name) + '|' + p.role === key);
+      let hKey = 'all', hAll = false;
+      const hPaint = () => { const ol = $('#bw-hard'); if (ol) ol.innerHTML = hardList(hKey, hAll); $$('[data-hsort]').forEach((b) => { b.classList.toggle('on', b.dataset.hsort === hKey); b.setAttribute('aria-pressed', b.dataset.hsort === hKey); }); };
+      $$('[data-hsort]').forEach((b) => (b.onclick = () => { hKey = b.dataset.hsort; hPaint(); }));
+      const ha = $('#bw-hard-all'); if (ha) ha.onclick = () => { hAll = !hAll; ha.textContent = hAll ? 'Show the top 12' : `Show all ${hard.length}`; hPaint(); };
+      const cp = $('#bw-copypay'); if (cp) cp.onclick = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(payText) : Promise.reject()).then(() => toast('Pay list copied.'), () => toast(payText.slice(0, 120)));
+      $$('[data-bwprob]').forEach((box) => $$('[data-bwconf]', box).forEach((b) => (b.onclick = async () => {
+        const p = find(box.dataset.who); if (!p) return;
+        const r = await ok.a.from('test_confirmed').insert({ tester: p.name, role: RL[p.role].log, step: ('bw:' + box.dataset.bwprob).slice(0, 40), status: b.dataset.bwconf, by_who: by });
+        if (r.error) return toast(isMissing(r.error) ? 'Run supabase/24_test_scripts.sql first.' : 'Could not save: ' + r.error.message);
+        toast(b.dataset.bwconf === 'confirmed' ? `Confirmed — +${bw.pay.problem} KES for ${p.name.split(' ')[0]}.` : 'Marked: not a problem.'); setTimeout(board, 500);
+      })));
+      $$('[data-bwpay]').forEach((b) => (b.onclick = async () => {
+        const p = find(b.dataset.bwpay); if (!p) return;
+        const amt = parseInt(prompt(`How much did you send ${p.name}? (owed ${kes(p.owed)}) — send it in M-Pesa first; this only writes it down.`, String(p.owed)) || '', 10);
+        if (!(amt > 0)) return;
+        const code = (prompt('M-Pesa code (optional)', '') || '').trim().toUpperCase() || null;
+        const r = await ok.a.from('test_payments').insert({ tester: p.name, role: RL[p.role].log, amount: amt, mpesa_code: code, paid_on: ymdL(new Date()), note: 'Business Week', by_who: by });
+        if (r.error) return toast(isMissing(r.error) ? 'Run supabase/24_test_scripts.sql first.' : 'Could not save: ' + r.error.message);
+        toast('Payment written down.'); setTimeout(board, 500);
+      }));
+    };
+    return { html, wire };
+  }
+
+  // ---------- start (after the invite code) ----------
+  (window.ZG ? window.ZG.ready : Promise.resolve()).then(start);
+  function start() {
+  if (me && window.ZG) { const st = get('state', {}); window.ZG.report({ name: me.name, role: me.role, progress: Object.values(st).filter((v) => v === 'done').length + ' done' }); }
+  if (QS.has('bw') && !QS.has('board')) bwMain();                          // v2.2 · 🏢 Business Week
+  else if (new URLSearchParams(location.search).has('board')) board();
+  else if (new URLSearchParams(location.search).has('plan')) planEditor();
+  else if (!me) askWho();
+  else {
+    plan = get('plan', null);
+    SX.script = get('sx_script_' + SID(), null); SX.reward = get('sx_reward', REWARD_DEFAULT); SX.confirmed = get('sx_confirmed', []);
+    const scriptView = () => (SCRIPT_ONLY || get('intro_done', false)) && get('view', 'list') === 'script' && SX.script && !sxState().reported;
+    if (scriptView()) sxPlay(); else render();
+    // fresh script, rewards and plan from the server; the list repaints, the player only if it isn't mid-answer
+    Promise.all([loadPlan(), loadNotices(), loadScript(SID()).then((sc) => { SX.script = sc; }), loadRewards()]).then(() => { if ($('#sx-note')) { const c = $('#sx-coins'); if (c) { const k = myCoins(sxState()); c.textContent = '🪙 ' + k.coins + ' ≈ KES ' + k.kes.toLocaleString('en-GB'); } return; } if (scriptView()) sxPlay(); else render(); });
+    if (!get('hello', false)) { log('hello', 'start').then(() => set('hello', true)); }
+    flush(); sxFlush();
+  }
+  }
+})();
+</script>
+</body>
+</html>
