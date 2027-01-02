@@ -4,7 +4,7 @@
 // so weak signal doesn't lock anyone out. The real app keeps its ordinary login; this is for everything without one.
 (function () {
   const C = window.ZURI_CONFIG && window.ZURI_CONFIG.training;
-  const BUILD_EXPIRES = '2026-12-31';                     // this build of practice stops on this day unless the server extends it
+  const BUILD_EXPIRES = '2027-03-31';                     // this build of practice stops on this day unless the server extends it
   const ALLOWED = ['jerrywins1.github.io', 'localhost', '127.0.0.1'];
   const here = location.pathname.includes('/testers/') ? 'testers' : /[?&]training\b/.test(location.search) ? 'training' : /[?&]practice\b/.test(location.search) ? 'practice' : '';
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -24,7 +24,7 @@
   // the database at all, so nothing anyone does there can lock the squad out. To stop one
   // working, delete its line below — the next page load refuses it.
   const SQUAD = 'ZURI-SQUAD';
-  const LOCAL = { [SQUAD]: { until: '2026-12-31', label: 'Zuri squad' } };
+  const LOCAL = { [SQUAD]: { until: '2027-03-31', label: 'Zuri squad' } };
   const localOk = (code) => { const c = LOCAL[code]; return c && today() <= c.until ? c : null; };
 
   const WORDS = { unknown: 'That code is not known. Check the letters, or ask Jerry.', revoked: 'That code has been switched off. Ask Jerry for a new one.', expired: 'That code has run out. Ask Jerry for a new one.', full: 'That code has been used on too many phones. Ask Jerry for a new one.' };
@@ -52,7 +52,7 @@
   // TRAINING KEEPS ITS DOOR. That one is a real shared system on Supabase with real accounts, where
   // what one person does the others see. Different thing entirely, and not what Jerry asked for.
   //
-  // Tied to the same squad code, so both lapse with it on 2026-12-31.
+  // Tied to the same squad code, so both lapse with it on 2027-03-31 (Jerry, 29 Dec: keep practice open to 31 March).
   if (here === 'testers' || here === 'practice') { const lc = localOk(SQUAD); if (lc) { put({ code: SQUAD, until: lc.until, label: lc.label, checked: today() }); resolve(true); return; } }
 
   if (!ALLOWED.includes(location.hostname)) { block('This copy of Zuri is not allowed to run here.', false); return; }
